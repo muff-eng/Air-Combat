@@ -30,9 +30,10 @@ class Aircraft {
     this.model = buildAircraftModel(this.def, team);
     this.root = new THREE.Group(); this.root.add(this.model.root); game.scene.add(this.root);
     this.root.matrixAutoUpdate = true;
-    const ld = this.def.loadouts[this.loadoutIdx] || this.def.loadouts[0]; this.loadout = ld;
-    this.fm = new FlightModel(this.def, ld.massMul || 1);
-    this.rcs = this.def.radar.rcs * (ld.rcsMul || 1);
+    const ld = opts.custom || this.def.loadouts[this.loadoutIdx] || this.def.loadouts[0]; this.loadout = ld;
+    this.fuelFrac = opts.custom ? (opts.custom.fuel ?? 1) : (opts.fuel ?? 0.75);
+    this.fm = new FlightModel(this.def); this.emptyMass = this.def.fuel ? acEmptyMass(this.def) : this.def.fm.mass;
+    this.rcs = this.def.radar.rcs;
     // flames
     this.flames = this.model.nozzles.map((n) => { const f = FX.makeFlame(n.r, n.rect); f.position.copy(n.pos); this.model.root.add(f); return f; });
     // vapor cone
@@ -66,25 +67,33 @@ void main(){
   }
   setupWeapons() {
     const ld = this.loadout, def = this.def;
-    const gid = ld.gun || def.gun;
-    this.gun = gid ? { w: WEAPONS[gid], ammo: WEAPONS[gid].ammo, cd: 0, heat: 0 } : null;
+    let gid = def.gun;
     for (const s of this.stations || []) if (s.mesh) s.mesh.parent && s.mesh.parent.remove(s.mesh);
     for (const p of this.pods || []) p.parent && p.parent.remove(p);
-    this.stations = []; this.externals = 0; this.pods = [];
+    this.stations = []; this.externals = 0; this.pods = []; this.tanks = []; this.storeMass = 0; this.dragIdx = 0; this.rcsAdd = 0;
+    const stDef = def.stations || [];
     this.model.hard.forEach((h, k) => {
-      const wid = ld.st[k]; if (!wid) return;
-      if (wid === 'pod') {
-        const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 3.0, 14), MAT.getCommon().tank); pod.rotation.x = Math.PI / 2; pod.position.copy(h.pos);
-        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 8), MAT.getCommon().tank); nose.position.set(0, 1.5, 0); pod.add(nose);
-        this.model.detail.add(pod); this.pods.push(pod); this.externals++; return;
+      const wid = ld.st[k]; const w = WEAPONS[wid]; if (!w) return;
+      const internal = h.kind === 'bay';
+      this.storeMass += w.mass || 0; this.dragIdx += storeDrag(w, internal); this.rcsAdd += storeRCS(w, internal);
+      if (w.type === 'tank' || w.type === 'gunpod') {
+        const g = MK.storeMesh(w); g.position.copy(h.pos); g.position.y = (h.top ?? h.pos.y + w.d / 2);
+        if (h.pyl) { const py = this.model.makePylon(h.pos.x, h.pyl[0], h.pyl[1], h.pyl[2], h.pyl[3]); g.position.y = h.pyl[1] + 0.02; this.model.detail.add(py); this.pods.push(py); }
+        this.model.detail.add(g); this.pods.push(g); this.externals++;
+        if (w.type === 'gunpod') gid = w.gun;
+        else this.tanks.push({ k, w, hp: h, mesh: g, fuel: w.fuel, dropped: false });
+        return;
       }
-      const w = WEAPONS[wid];
       const mesh = MK.missileMesh(w.model); mesh.position.copy(h.pos);
-      if (h.kind === 'bay') mesh.visible = false; else this.externals++;
+      if (internal) mesh.visible = false; else this.externals++;
       if (h.kind === 'pylon' && h.pylonH) mesh.position.y -= h.pylonH;
       this.model.root.add(mesh);
       this.stations.push({ k, wid, w, hp: h, mesh, fired: false });
     });
+    if (ld.gun) gid = ld.gun;
+    this.gun = gid ? { w: WEAPONS[gid], ammo: WEAPONS[gid].ammo, cd: 0, heat: 0 } : null;
+    this.fuel = (def.fuel || 0) * this.fuelFrac; this.flameout = false;
+    this.updateStores();
     this.slots = { 1: [], 2: [], 3: [] };
     for (const s of this.stations) { const sl = s.w.type === 'ir' ? 1 : s.w.range < 50000 ? 2 : 3; s.slot = sl; this.slots[sl].push(s); }
     this.selected = this.slots[2].length ? 2 : this.slots[3].length ? 3 : 1;
@@ -92,7 +101,29 @@ void main(){
     this.bayAnim = { main: 0, side: 0 }; this.bayHold = { main: 0, side: 0 }; this.pendingLaunch = [];
     this.lastSide = 1;
   }
-  slotName(sl) { const s = this.slots[sl]; return s && s.length ? s[0].w.name : '—'; }
+  slotName(sl) { const s = this.slots[sl]; if (!s || !s.length) return '—'; const n = s.find((q) => !q.fired); return (n || s[0]).w.name; }
+  get fuelExt() { let f = 0; for (const t of this.tanks) if (!t.dropped) f += t.fuel; return f; }
+  get fuelTotal() { return this.fuel + this.fuelExt; }
+  updateStores() {
+    this.rcs = this.def.radar.rcs + this.rcsAdd * (this.def.radar.gen >= 5 ? 2.5 : 1);
+    this.hasTanks = this.tanks.some((t) => !t.dropped);
+  }
+  storeReleased(w, internal) { this.storeMass -= w.mass || 0; this.dragIdx = Math.max(0, this.dragIdx - storeDrag(w, internal)); this.rcsAdd = Math.max(0, this.rcsAdd - storeRCS(w, internal)); this.updateStores(); }
+  jettison() {
+    const live = this.tanks.filter((t) => !t.dropped); if (!live.length) return false;
+    for (const t of live) {
+      t.dropped = true; this.storeReleased(t.w, false);
+      const m = t.mesh; m.updateWorldMatrix(true, false);
+      const wp = new V3(), wq = new QT(); m.getWorldPosition(wp); m.getWorldQuaternion(wq);
+      m.parent.remove(m); const i = this.pods.indexOf(m); if (i >= 0) this.pods.splice(i, 1); this.externals--;
+      if (this.game.drops && this.game.scene) {
+        m.position.copy(wp); m.quaternion.copy(wq); this.game.scene.add(m);
+        this.game.drops.push({ mesh: m, vel: this.vel.clone().add(this.dir(new V3(), rand(-1, 1), -3, 0)), spin: new V3(rand(-0.4, 0.4), rand(-0.2, 0.2), rand(-1.2, 1.2)).multiplyScalar(t.hp.side || 1), t: 0 });
+      }
+    }
+    if (this.isPlayer) { AUDIO.tone(140, 0.18, 0.25, 'triangle'); this.game.hud.message('TANKS JETTISONED', '#cfe3ef', 1.5); }
+    return true;
+  }
   slotCount(sl) { return (this.slots[sl] || []).filter((s) => !s.fired).length; }
   spawn(pos, heading, speed, alt) {
     this.pos.copy(pos); this.quat.setFromEuler(new THREE.Euler(0, -heading, 0, 'YXZ'));
@@ -138,7 +169,16 @@ void main(){
     const milCmd = Math.min(thrCmd / 0.9, 1), abCmd = thrCmd > 0.9 ? (thrCmd - 0.9) / 0.1 : 0;
     this.rpm = damp(this.rpm, milCmd, 1.6 / f.spool, dt);
     this.ab = damp(this.ab, this.rpm > 0.92 ? abCmd : 0, 3.0, dt);
-    const engMul = clamp(engOK * 1.15, 0, 1);
+    // fuel: external tanks feed first
+    if (this.def.fuel && this.alive) {
+      const dens = Math.pow(rho / 1.225, 0.72), burn = fuelFlow(f, this.rpm, this.ab, dens) * dt * engOK;
+      let need = burn;
+      if (this.hasTanks) { const live = this.tanks.filter((t) => !t.dropped && t.fuel > 0); for (const t of live) { const take = Math.min(t.fuel, need / live.length); t.fuel -= take; } need = live.length ? 0 : need; }
+      if (need > 0 && (this.isPlayer || this.fuel > this.def.fuel * 0.12)) this.fuel = Math.max(0, this.fuel - need);
+      if (this.fuel <= 0 && !this.fuelExt) this.flameout = true;
+      fm.mass = this.emptyMass + this.storeMass + this.fuel + this.fuelExt;
+    }
+    const engMul = clamp(engOK * 1.15, 0, 1) * (this.flameout ? 0 : 1);
     const T = fm.thrust(this.rpm, this.ab, h, this.mach) * engMul;
     // sweep (F-14)
     let sw = 0;
@@ -160,7 +200,7 @@ void main(){
     this.stalled = aa > sa * 1.02 && V > 20;
     const K = f.K * (fm.sweepDef ? lerp(0.85, 1.3, sw) : 1);
     let CD = f.CD0 + K * CL * CL + fm.Kw * waveF(this.mach) * (fm.sweepDef ? fm.sweepWave(sw) : 1);
-    CD += this.gearA * 0.025 + this.flaps * 0.04 + this.brake * 0.09 + this.externals * 0.0009 + (aa > sa ? 1.1 * Math.sin(aa) * Math.sin(aa) : 0);
+    CD += this.gearA * 0.025 + this.flaps * 0.04 + this.brake * 0.09 + this.dragIdx + (aa > sa ? 1.1 * Math.sin(aa) * Math.sin(aa) : 0);
     CD += (1 - this.comp.body) * 0.01 + (2 - this.comp.wingL - this.comp.wingR) * 0.008;
     // directions
     const fwd = _v3.set(0, 0, -1).applyQuaternion(this.quat), right = _v4.set(1, 0, 0).applyQuaternion(this.quat);
@@ -181,7 +221,7 @@ void main(){
     let eff = clamp(q / 24000, 0.04, 1.0);
     const tvcEff = f.tvc ? clamp(this.rpm, 0, 1) * 0.6 : 0;
     const pEff = Math.max(eff, tvcEff), rEff = clamp(q / 16000, 0.08, 1) * (fm.sweepDef ? lerp(1, 0.65, sw) : 1);
-    const gLim = f.gLim * (this.isPlayer ? 1 : 1);
+    const gLim = this.hasTanks ? Math.min(f.gLim, TANK_G) : f.gLim;
     const qByG = (gLim * G0) / Math.max(V, 40) * 1.08;
     const pitchMax = Math.min(f.pitchRate * DEG * (f.tvc && V < 220 ? 1.7 : 1), qByG + (f.tvc ? 0.12 : 0.03));
     let tq = c.pitch >= 0 ? c.pitch * pitchMax * pEff : c.pitch * Math.min(pitchMax * 0.6, (3.0 * G0) / Math.max(V, 40)) * pEff;
@@ -348,7 +388,7 @@ void main(){
     for (let i = this.pendingLaunch.length - 1; i >= 0; i--) { const p = this.pendingLaunch[i]; p.t -= dt; if (p.t <= 0) { this.launch(p.st, p.target, true); this.pendingLaunch.splice(i, 1); } }
   }
   launch(st, target, eject) {
-    st.mesh.visible = false;
+    st.mesh.visible = false; this.storeReleased(st.w, st.hp.kind === 'bay');
     const p = this.toWorld(st.hp.pos.clone());
     this.game.weapons.missile(this, st.w, p, target, eject || st.hp.kind === 'fus');
   }

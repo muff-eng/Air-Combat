@@ -23,7 +23,7 @@ class HUD {
     return { x: (out.x * 0.5 + 0.5) * this.W, y: (-out.y * 0.5 + 0.5) * this.H, ok: !behind && out.z < 1 };
   }
   dir2screen(d) { return this.project(_v2.copy(this.game.camera.position).addScaledVector(d, 1000)); }
-  units() { const m = this.game.settings.units === 'metric'; return { spd: m ? (v) => v * 3.6 : (v) => v * KT, alt: m ? (h) => h : (h) => h * FT, su: m ? 'KMH' : 'KT', au: m ? 'M' : 'FT', dist: (d) => (m ? (d / 1000).toFixed(d < 10000 ? 1 : 0) + 'km' : (d / 1852).toFixed(d < 18520 ? 1 : 0) + 'nm') }; }
+  units() { const m = this.game.settings.units === 'metric'; return { fuel: m ? (k) => (k / 1000).toFixed(1) + 't' : (k) => (k * 2.20462 / 1000).toFixed(1) + 'k LB', spd: m ? (v) => v * 3.6 : (v) => v * KT, alt: m ? (h) => h : (h) => h * FT, su: m ? 'KMH' : 'KT', au: m ? 'M' : 'FT', dist: (d) => (m ? (d / 1000).toFixed(d < 10000 ? 1 : 0) + 'km' : (d / 1852).toFixed(d < 18520 ? 1 : 0) + 'nm') }; }
   txt(s, x, y, al = 'left', font) { const g = this.g; if (font) g.font = font; g.textAlign = al; g.strokeText(s, x, y); g.fillText(s, x, y); }
   draw(dt) {
     const G = this.game, p = G.player, g = this.g, S = this.S;
@@ -253,6 +253,7 @@ class HUD {
     if (p.gun) line(`GUN  ${pad(p.gun.ammo, 3)}  ${p.gun.w.name.split(' ')[0]}`, true, p.gun.ammo === 0 ? '#ff5040' : null);
     for (const sl of [1, 2, 3]) { const n = p.slotCount(sl); if (!p.slots[sl].length) continue; line(`${sl} ${sl === p.selected ? '▶' : ' '} ${p.slotName(sl).padEnd(8)} x${n}`, sl === p.selected, n === 0 ? '#ff5040' : null); }
     line(`FLR ${pad(p.flares, 2)}  CHF ${pad(p.chaff, 2)}`, true, p.flares < 6 ? '#ffb43c' : null);
+    if (p.def.fuel) { const U = this.units(), fr = p.fuel / p.def.fuel, ext = p.fuelExt; line(`FUEL ${U.fuel(p.fuel)}${ext > 0 ? ' +' + U.fuel(ext) + ' EXT' : p.hasTanks ? ' TANKS DRY' : ''}`, true, p.flameout ? '#ff4030' : fr < 0.2 ? '#ffb43c' : null); }
     const st = [];
     if (p.gear > 0) st.push('GEAR'); if (p.flaps) st.push('FLAPS'); if (p.brake > 0.5) st.push('BRAKE');
     if (p.fm.sweepDef) st.push('WING ' + (p.sweepMode === 'auto' ? 'AUTO' : p.sweepMode === 'aft' ? 'AFT' : 'FWD') + ' ' + Math.round(lerp(p.fm.sweepDef.min, p.fm.sweepDef.max, p.sweep)) + '°');
@@ -367,11 +368,15 @@ class HUD {
     for (const s of [2, 4]) { const x = p.pos.x + p.vel.x * s, z = p.pos.z + p.vel.z * s; if (p.pos.y + p.vel.y * s < T.height(x, z) + 50) pull = true; }
     if (pull) w.push(['PULL UP', '#ff2010', true]);
     if (p.stalled) w.push(['STALL', '#ffb43c', true]);
-    if (p.G > p.def.fm.gLim * 0.97) w.push(['OVER-G', '#ffb43c', false]);
+    if (p.G > (p.hasTanks ? Math.min(p.def.fm.gLim, TANK_G) : p.def.fm.gLim) * 0.97) w.push([p.hasTanks ? 'OVER-G (TANKS)' : 'OVER-G', '#ffb43c', false]);
     if (p.comp.eng < 0.3 || (p.engineCount === 2 && p.comp.eng2 < 0.3)) w.push(['ENGINE FAILURE', '#ff4030', false]);
     if (p.hp / p.maxHp < 0.3) w.push(['CRITICAL DAMAGE', '#ff4030', this.blink < 0.5]);
     if (p.comp.wingL < 0.5 || p.comp.wingR < 0.5) w.push(['WING DAMAGE', '#ffb43c', false]);
     if (p.comp.ctrl < 0.5) w.push(['CONTROLS DAMAGED', '#ffb43c', false]);
+    if (p.flameout) w.push(['FLAMEOUT — NO FUEL', '#ff4030', true]);
+    else if (p.def.fuel && p.fuelTotal < p.def.fuel * 0.08) w.push(['FUEL LOW', '#ff6030', true]);
+    else if (p.def.fuel && p.fuelTotal < p.def.fuel * 0.2) w.push(['BINGO FUEL', '#ffb43c', false]);
+    if (p.hasTanks && p.fuelExt <= 0) w.push(['TANKS EMPTY — JETTISON [' + keyName(G.settings.keys.jettison) + ']', '#ffd070', false]);
     if (G.outOfBounds) w.push(['RETURN TO BATTLE AREA ' + Math.ceil(G.outOfBounds), '#ffb43c', true]);
     let y = this.H / 2 + 60 * S;
     g.font = `bold ${Math.round(20 * S)}px Consolas, monospace`; g.textAlign = 'center';

@@ -165,13 +165,17 @@ class ACB {
   }
   hp(pos, kind, opts = {}) {
     const p = new V3(pos[0], pos[1], pos[2] - MK.ZC);
-    const h = { pos: p, kind, bay: opts.bay, side: Math.sign(pos[0]) || 0, pylonH: opts.pylonH || 0, rail: opts.rail, mesh: null, ok: opts.ok || null };
+    const h = { pos: p, kind, bay: opts.bay, side: Math.sign(pos[0]) || 0, pylonH: opts.pylonH || 0, rail: opts.rail, mesh: null, ok: opts.ok || null, top: opts.top, pyl: opts.pyl || null };
     this.hard.push(h); return h;
   }
   pylon(x, yTop, yBot, z0, z1) {
-    for (const side of x === 0 ? [1] : [1, -1]) {
+    for (const side of x === 0 ? [1] : [1, -1]) this.detail.add(this.makePylon(x * side, yTop, yBot, z0, z1));
+  }
+  makePylon(x, yTop, yBot, z0, z1) {
+    {
+      const side = 1, zs = MK.ZC; MK.ZC = this.def.zc;
       const g = MK.loft([{ z: z0, x: x * side, y: (yTop + yBot) / 2, w: 0.04, t: (yTop - yBot) / 2, b: (yTop - yBot) / 2, n: 6 }, { z: z0 + 0.4, x: x * side, y: (yTop + yBot) / 2, w: 0.07, t: (yTop - yBot) / 2, b: (yTop - yBot) / 2, n: 6 }, { z: z1 - 0.4, x: x * side, y: (yTop + yBot) / 2, w: 0.07, t: (yTop - yBot) / 2, b: (yTop - yBot) / 2, n: 6 }, { z: z1, x: x * side, y: (yTop + yBot) / 2 + 0.05, w: 0.03, t: (yTop - yBot) / 2 - 0.05, b: (yTop - yBot) / 2 - 0.05, n: 6 }], { seg: 12, sub: 1, capStart: true, capEnd: true });
-      this.m(g, this.skin, this.detail);
+      MK.ZC = zs; MK.addApos(g); const me = new THREE.Mesh(g, this.skin); me.castShadow = true; me.receiveShadow = true; me.userData.cockpitHide = true; return me;
     }
   }
   bayDoor(kind, x0, x1, y, z0, z1) {
@@ -282,6 +286,7 @@ MODELS.f22 = (b) => {
   b.pilot([0, 0.95, 5.0]);
   for (let i = 0; i < 3; i++) { b.hp([-0.5 + i * 0.5, -0.38, 10.3], 'bay', { bay: 'main' }); b.hp([-0.5 + i * 0.5, -0.28, 10.3], 'bay', { bay: 'main' }); }
   b.hp([1.5, -0.3, 7.6], 'bay', { bay: 'side' }); b.hp([-1.5, -0.3, 7.6], 'bay', { bay: 'side' });
+  for (const x of [3.6, -3.6]) b.hp([x, -0.42, 11.6], 'pylon', { top: -0.4, pyl: [-0.02, -0.42, 10.4, 12.8] });
   b.finDecal(1.6, 0.42, 0.75, 'tail', 'BT|04-4101');
   b.sideInsignia(9.4, 0.2, 0.42);
   b.wingDecal(4.6, 10.8, 0.06, 0.55);
@@ -320,7 +325,8 @@ MODELS.f15 = (b) => {
   // stations: fuselage (AIM-7/120), wing center (AIM-120), wing rails (AIM-9)
   b.hp([0.95, -0.66, 9.8], 'fus'); b.hp([-0.95, -0.66, 9.8], 'fus'); b.hp([0.95, -0.66, 13.4], 'fus'); b.hp([-0.95, -0.66, 13.4], 'fus');
   b.hp([3.02, -0.26, 11.2], 'rail'); b.hp([-3.02, -0.26, 11.2], 'rail'); b.hp([3.58, -0.26, 11.2], 'rail'); b.hp([-3.58, -0.26, 11.2], 'rail');
-  b.hp([3.3, -0.4, 11.3], 'pylon'); b.hp([-3.3, -0.4, 11.3], 'pylon');
+  b.hp([3.3, -0.4, 11.3], 'pylon', { top: -0.18 }); b.hp([-3.3, -0.4, 11.3], 'pylon', { top: -0.18 });
+  b.hp([0, -0.78, 11.6], 'center', { top: -0.76, pyl: [-0.45, -0.78, 10.5, 12.8] });
   b.finDecal(1.8, 0.4, 0.8, 'tail', 'BT|86-0156');
   b.sideInsignia(10.8, 0.45, 0.42);
   b.wingDecal(4.6, 11.6, 0.33, 0.55);
@@ -364,6 +370,7 @@ MODELS.f14 = (b) => {
   b.pylon(2.1, 0.0, -0.32, 8.8, 10.8);
   b.hp([2.1, -0.56, 9.9], 'pylon'); b.hp([-2.1, -0.56, 9.9], 'pylon');
   b.hp([2.5, -0.38, 9.4], 'rail'); b.hp([-2.5, -0.38, 9.4], 'rail');
+  for (const x of [1.5, -1.5]) b.hp([x, -0.98, 11.6], 'pylon', { top: -0.96, pyl: [-0.78, -0.98, 10.6, 12.6] });
   b.finDecal(1.7, 0.4, 0.8, 'tail', 'BT|160 401');
   b.sideInsignia(11.2, 0.2, 0.42);
   b.wingDecal(2.0, 10.3, 0.26, 0.45);
@@ -403,7 +410,8 @@ MODELS.f4 = (b) => {
   // stations: 4 semi-recessed sparrows, 4 sidewinders on inner pylons, centerline
   b.hp([0.72, -0.74, 10.4], 'fus'); b.hp([-0.72, -0.74, 10.4], 'fus'); b.hp([0.72, -0.74, 13.7], 'fus'); b.hp([-0.72, -0.74, 13.7], 'fus');
   b.hp([2.33, -0.72, 11.0], 'rail'); b.hp([-2.33, -0.72, 11.0], 'rail'); b.hp([2.87, -0.72, 11.0], 'rail'); b.hp([-2.87, -0.72, 11.0], 'rail');
-  b.hp([0, -1.05, 10.8], 'center');
+  b.hp([0, -1.05, 10.8], 'center', { top: -1.0 });
+  for (const x of [3.6, -3.6]) b.hp([x, -0.62, 11.6], 'pylon', { top: -0.6, pyl: [-0.38, -0.62, 10.4, 12.6] });
   b.finDecal(1.5, 0.38, 0.85, 'tail', 'BT|68-0303');
   b.sideInsignia(11.6, 0.3, 0.42);
   b.wingDecal(4.9, 12.2, -0.18, 0.5);
@@ -442,7 +450,7 @@ MODELS.su57 = (b) => {
   b.hp([0.4, -0.2, 12.8], 'bay', { bay: 'main' }); b.hp([-0.4, -0.2, 12.8], 'bay', { bay: 'main' });
   b.hp([2.1, 0.0, 7.6], 'bay', { bay: 'side' }); b.hp([-2.1, 0.0, 7.6], 'bay', { bay: 'side' });
   b.pylon(3.7, 0.05, -0.2, 11.8, 13.6);
-  b.hp([3.7, -0.38, 12.6], 'pylon'); b.hp([-3.7, -0.38, 12.6], 'pylon');
+  b.hp([3.7, -0.38, 12.6], 'pylon', { top: -0.2 }); b.hp([-3.7, -0.38, 12.6], 'pylon', { top: -0.2 });
   b.sensorBall(0.22, 0.6, 3.25, 0.13);
   b.finDecal(1.3, 0.45, 0.75, 'star');
   b.sideNumber(4.0, -0.05, 0.32, String(50 + randi(1, 9)));
@@ -477,7 +485,7 @@ MODELS.mig31 = (b) => {
   b.gearLeg([-1.95, -0.85, 13.6], 1.55, 0.44, 2, { doorX: -0.4, wide: 1.2 });
   b.pilot([0, 1.12, 6.2]); b.pilot([0, 1.16, 8.4]);
   b.hp([0.72, -0.98, 12.4], 'fus'); b.hp([-0.72, -0.98, 12.4], 'fus'); b.hp([0.72, -0.98, 16.0], 'fus'); b.hp([-0.72, -0.98, 16.0], 'fus');
-  b.hp([3.2, 0.06, 14.2], 'pylon'); b.hp([-3.2, 0.06, 14.2], 'pylon'); b.hp([4.85, -0.04, 15.4], 'pylon'); b.hp([-4.85, -0.04, 15.4], 'pylon');
+  b.hp([3.2, 0.06, 14.2], 'pylon', { top: 0.28 }); b.hp([-3.2, 0.06, 14.2], 'pylon', { top: 0.28 }); b.hp([4.85, -0.04, 15.4], 'pylon'); b.hp([-4.85, -0.04, 15.4], 'pylon');
   b.finDecal(1.9, 0.45, 0.8, 'star');
   b.sideNumber(3.6, 0.0, 0.42, String(randi(10, 99)));
   b.wingDecal(4.8, 16.4, 0.62, 0.8);
@@ -510,9 +518,10 @@ MODELS.mig29 = (b) => {
   b.gearLeg([1.35, -0.55, 10.4], 1.5, 0.42, 1, { doorX: 0.35 });
   b.gearLeg([-1.35, -0.55, 10.4], 1.5, 0.42, 1, { doorX: -0.35 });
   b.pilot([0, 0.95, 4.9]);
-  b.hp([2.55, -0.42, 10.4], 'pylon'); b.hp([-2.55, -0.42, 10.4], 'pylon');
+  b.hp([2.55, -0.42, 10.4], 'pylon', { top: -0.2 }); b.hp([-2.55, -0.42, 10.4], 'pylon', { top: -0.2 });
   b.hp([3.5, -0.36, 11.2], 'pylon'); b.hp([-3.5, -0.36, 11.2], 'pylon');
   b.hp([4.4, -0.34, 11.9], 'pylon'); b.hp([-4.4, -0.34, 11.9], 'pylon');
+  b.hp([0, -0.42, 10.6], 'center', { top: -0.4, pyl: [-0.22, -0.42, 9.4, 11.8] });
   b.sensorBall(0.18, 0.62, 3.45, 0.12);
   b.finDecal(1.35, 0.45, 0.75, 'star');
   b.sideNumber(3.4, -0.05, 0.36, String(randi(10, 99)));
@@ -550,8 +559,8 @@ MODELS.mig21 = (b) => {
   b.pilot([0, 0.75, 4.25]);
   // gun gondola
   b.m(MK.loft([{ z: 5.4, x: 0, y: -0.6, w: 0.03, t: 0.03, b: 0.03 }, { z: 5.9, x: 0, y: -0.62, w: 0.14, t: 0.1, b: 0.12 }, { z: 7.2, x: 0, y: -0.62, w: 0.15, t: 0.1, b: 0.12 }, { z: 7.8, x: 0, y: -0.6, w: 0.04, t: 0.03, b: 0.03 }], { seg: 12, capStart: true, capEnd: true }), b.skin);
-  b.hp([1.45, -0.6, 8.4], 'pylon'); b.hp([-1.45, -0.6, 8.4], 'pylon'); b.hp([2.35, -0.62, 9.3], 'pylon'); b.hp([-2.35, -0.62, 9.3], 'pylon');
-  b.hp([0, -0.85, 7.4], 'center');
+  b.hp([1.45, -0.6, 8.4], 'pylon'); b.hp([-1.45, -0.6, 8.4], 'pylon'); b.hp([2.35, -0.62, 9.3], 'pylon', { top: -0.45 }); b.hp([-2.35, -0.62, 9.3], 'pylon', { top: -0.45 });
+  b.hp([0, -0.85, 7.4], 'center', { top: -0.8 });
   b.finDecal(1.0, 0.45, 0.7, 'star');
   b.sideNumber(2.0, 0.0, 0.34, String(randi(10, 99)));
   b.wingDecal(2.3, 9.4, -0.12, 0.55);

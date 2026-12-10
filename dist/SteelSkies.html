@@ -104,6 +104,76 @@ tr.me td{color:#ffd27a}
 #briefing.on{opacity:1}
 #briefing .m{font-size:42px;font-weight:700;letter-spacing:.35em}
 #briefing .o{font-size:16px;letter-spacing:.2em;color:#cfe3ef;margin-top:8px;text-shadow:0 0 8px #000}
+/* mission select */
+.hdr .go{background:rgba(255,181,71,.18);border-color:#ffb547;color:#ffe2b0}
+.hdr .go:hover{background:rgba(255,181,71,.32)}
+.hdr .step{margin:0;letter-spacing:.2em;text-transform:uppercase}
+.mlist{position:absolute;left:3vw;top:96px;bottom:24px;width:330px;overflow-y:auto;padding:10px}
+.mitem{display:flex;gap:12px;align-items:center;padding:8px;margin-bottom:6px;cursor:pointer;border:1px solid transparent;border-left:3px solid transparent;transition:all .12s}
+.mitem:hover{background:rgba(127,212,255,.08)}
+.mitem.sel{border-color:var(--line);border-left-color:#ffb547;background:rgba(255,181,71,.1)}
+.mitem canvas{width:96px;height:51px;flex:none;border:1px solid var(--line)}
+.mitem b{display:block;font-size:16px;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+.mitem span{font-size:11px;color:var(--dim);letter-spacing:.08em}
+.mbrief{position:absolute;left:calc(3vw + 350px);right:3vw;top:96px;bottom:24px;overflow-y:auto;padding:18px 24px}
+.mbrief .top{display:flex;gap:22px}
+.mbrief .art{width:min(340px,26vw);height:auto;aspect-ratio:360/190;flex:none;border:1px solid var(--line)}
+.mbrief h3{font-size:28px;margin-bottom:8px}
+.mbrief p{color:#b8c9d4;font-size:14px;line-height:1.5;margin:0 0 8px}
+.mbrief ul{margin:4px 0;padding-left:18px;color:#8aa3b4;font-size:13px;line-height:1.55}
+.advice{border-left:3px solid #ffb547;background:rgba(255,181,71,.08);padding:8px 12px;font-size:13px;color:#ffe2b0;line-height:1.45;margin:10px 0}
+.sec{color:var(--dim);font-size:12px;letter-spacing:.25em;text-transform:uppercase;margin:16px 0 8px}
+.maps{display:flex;gap:12px}
+.mapc{cursor:pointer;border:1px solid var(--line);padding:4px;width:200px}
+.mapc.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.mapc canvas{width:100%;display:block}
+.mapc div{font-size:13px;letter-spacing:.12em;text-transform:uppercase;padding:4px 2px 0}
+.optgrid{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;align-items:center}
+.optgrid .lbl{color:var(--dim);font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+.optgrid .ctl{display:flex;gap:6px;flex-wrap:wrap}
+/* loadout */
+.acstrip{position:absolute;top:80px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+.acs{width:96px;cursor:pointer;border:1px solid var(--line);background:rgba(8,16,24,.7);padding:2px 2px 4px;text-align:center}
+.acs img{width:100%;height:40px;object-fit:contain;display:block}
+.acs div{font-size:10px;letter-spacing:.08em;color:#cfe3ef;white-space:nowrap;overflow:hidden}
+.acs.blue{border-bottom:2px solid #3f8cff}.acs.red{border-bottom:2px solid #ff4a3d}
+.acs.sel{border-color:#ffb547;box-shadow:0 0 0 1px #ffb547 inset;background:rgba(255,181,71,.12)}
+.lopanel{position:absolute;left:2vw;top:160px;bottom:24px;width:340px;overflow-y:auto;padding:14px 16px}
+.lostats{position:absolute;right:2vw;top:160px;bottom:24px;width:300px;overflow-y:auto;padding:14px 16px}
+.lopanel h4,.lostats h4{margin:0 0 6px;font-size:12px;color:var(--dim);letter-spacing:.25em;text-transform:uppercase;font-weight:500}
+.presets{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.presets .sbtn{font-size:11px;padding:5px 8px;text-transform:none;letter-spacing:.04em}
+.stn{display:flex;align-items:center;gap:8px;padding:5px 6px;cursor:pointer;border-left:3px solid transparent;font-size:13px}
+.stn:hover{background:rgba(127,212,255,.08)}
+.stn.sel{border-left-color:#ffb547;background:rgba(255,181,71,.12)}
+.stn .n{width:24px;height:20px;line-height:20px;text-align:center;font-size:11px;background:#16293a;color:#9fc6dc;flex:none}
+.stn.full .n{background:#2b5c7a;color:#fff}
+.stn .l{color:var(--dim);font-size:11px;letter-spacing:.08em;width:118px;flex:none;white-space:nowrap;overflow:hidden}
+.stn .w{color:#fff;flex:1;white-space:nowrap;overflow:hidden}
+.stn .w.e{color:#4d6575}
+.pick{margin:8px 0 12px;border:1px solid var(--line);padding:6px}
+.opt{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:5px 6px;cursor:pointer;font-size:13px;border-left:3px solid transparent}
+.opt:hover{background:rgba(127,212,255,.1)}
+.opt.sel{border-left-color:var(--acc);background:rgba(127,212,255,.14)}
+.opt small{grid-column:1/3;color:#7d93a3;font-size:11px}
+.tag{font-size:10px;padding:1px 5px;letter-spacing:.1em;border:1px solid}
+.tag.ir{color:#ffb070;border-color:#a8632a}.tag.sarh{color:#9fe0ff;border-color:#3d7a99}.tag.arh{color:#a8ffb8;border-color:#3d8a50}.tag.tank{color:#e0d8a0;border-color:#7d7440}.tag.gunpod{color:#d0c0ff;border-color:#6a5aa8}
+.frow{display:flex;align-items:center;gap:10px;font-size:13px;margin:6px 0 12px}
+.frow input{flex:1;accent-color:#ffb547}
+.sr{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px solid rgba(127,212,255,.07)}
+.sr span{color:var(--dim);letter-spacing:.06em}
+.sr b{font-weight:600;color:#fff}
+.sr b.warn{color:#ffb43c}.sr b.good{color:#8fe08a}
+.sbar{height:4px;background:#122330;margin:2px 0 6px;position:relative}
+.sbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#3e8fc0,#7fd4ff)}
+.sbar i.w{background:linear-gradient(90deg,#c07a3e,#ffb547)}
+#loMarks{position:absolute;inset:0;pointer-events:none}
+.mk{position:absolute;left:0;top:0;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:1.5px solid #7fd4ff;background:rgba(8,20,30,.65);color:#cfe3ef;font-size:10px;line-height:17px;text-align:center;cursor:pointer;pointer-events:auto;transition:background .1s}
+.mk.full{background:rgba(47,110,150,.85);color:#fff}
+.mk.sel{border-color:#ffb547;background:rgba(255,181,71,.9);color:#000;font-weight:700;z-index:2;width:24px;height:24px;margin:-12px 0 0 -12px;line-height:21px}
+.mk:hover{border-color:#fff}
+.loadvice{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);width:min(560px,40vw);pointer-events:none}
+.lohint{position:absolute;top:146px;left:50%;transform:translateX(-50%);color:var(--dim);font-size:11px;letter-spacing:.18em;text-transform:uppercase;pointer-events:none}
 ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:#244055}
 </style>
 </head>
@@ -118,7 +188,7 @@ tr.me td{color:#ffd27a}
   <div class="tag">AIR COMBAT SIMULATOR</div>
   <button class="btn primary" data-act="play">Play</button>
   <button class="btn" data-act="aircraft">Aircraft Selection</button>
-  <button class="btn" data-act="mode">Game Mode</button>
+  <button class="btn" data-act="mode">Mission Select</button>
   <button class="btn" data-act="map">Map Selection</button>
   <button class="btn" data-act="settings">Settings</button>
  </div>
@@ -134,9 +204,19 @@ tr.me td{color:#ffd27a}
 </div>
 
 <div id="modeScreen" class="screen"><div class="vign"></div>
- <div class="hdr"><h2>Game Mode</h2><button class="sbtn back" data-act="menu">Confirm</button></div>
- <div class="cards" id="modeCards"></div>
- <div class="opts panel" id="modeOpts"></div>
+ <div class="hdr"><h2>Mission Select</h2><span class="note step">Step 1 of 2 — mission &amp; map</span><button class="sbtn back" data-act="menu">Back</button><button class="sbtn go" data-act="loadout">Loadout ▸</button></div>
+ <div class="mlist panel" id="mList"></div>
+ <div class="mbrief panel" id="mBrief"></div>
+</div>
+
+<div id="loadoutScreen" class="screen">
+ <div class="hdr"><h2>Loadout</h2><span class="note step" id="loStep">Step 2 of 2 — arm your aircraft</span><button class="sbtn back" data-act="mode">◂ Mission</button><button class="sbtn go" data-act="play">Start Mission ▸</button></div>
+ <div class="acstrip" id="loAc"></div>
+ <div class="lohint">Drag to rotate • click a station marker or a row to change its store</div>
+ <div id="loMarks"></div>
+ <div class="lopanel panel" id="loLeft"></div>
+ <div class="lostats panel" id="loRight"></div>
+ <div class="loadvice"><div class="advice" id="loAdvice"></div></div>
 </div>
 
 <div id="mapScreen" class="screen"><div class="vign"></div>
@@ -285,6 +365,25 @@ const WEAPONS = {
   'R-37M':    { type: 'arh', name: 'R-37M', range: 82000, minR: 3000, speed: 1550, burn: 14, accel: 140, maxG: 20, gimbal: 55, active: 20000, dmg: 150, blast: 22, life: 130, lockTime: 1.8, eccm: 0.7, model: 'r33' },
   'R-3R':     { type: 'sarh', name: 'R-3R', range: 8000, minR: 900, speed: 750, burn: 3, accel: 200, maxG: 12, gimbal: 30, dmg: 70, blast: 8, life: 18, lockTime: 2.2, eccm: 0.2, model: 'r3r' },
 };
+// ---- Store mass (kg) for missiles ----
+const MSL_MASS = { 'AIM-9X': 85, 'AIM-9M': 86, 'AIM-9J': 77, 'R-74M': 105, 'R-73': 105, 'R-60M': 44, 'R-13M': 90, 'R-3S': 76, 'AIM-120D': 161, 'AIM-120C': 157, 'AIM-7M': 231, 'AIM-7E': 197, 'AIM-54C': 463, 'R-77M': 190, 'R-77': 175, 'R-27R': 253, 'R-27ER': 350, 'R-33': 490, 'R-37M': 510, 'R-3R': 83 };
+for (const k in MSL_MASS) WEAPONS[k].mass = MSL_MASS[k];
+// ---- Drop tanks (fuel kg, empty mass kg, length/diameter m) and gun pods ----
+Object.assign(WEAPONS, {
+  'FT-600':   { type: 'tank', name: '600 gal tank', fuel: 1830, mass: 170, L: 7.3, d: 0.82, fins: 0, col: 0x8a9096 },
+  'FT-610':   { type: 'tank', name: '610 gal tank', fuel: 1860, mass: 165, L: 7.0, d: 0.84, fins: 0, col: 0x7f8b97 },
+  'FT-267':   { type: 'tank', name: '267 gal tank', fuel: 810, mass: 95, L: 4.6, d: 0.66, fins: 0, col: 0xa4a9ad },
+  'FT-600C':  { type: 'tank', name: '600 gal centerline', fuel: 1830, mass: 170, L: 6.7, d: 0.86, fins: 0, col: 0xc8c9c0 },
+  'FT-370':   { type: 'tank', name: '370 gal tank', fuel: 1130, mass: 115, L: 5.6, d: 0.68, fins: 3, col: 0xc8c9c0 },
+  'PTB-2000': { type: 'tank', name: 'PTB-2000', fuel: 1600, mass: 160, L: 6.4, d: 0.8, fins: 0, col: 0x8f9fab },
+  'PTB-2500': { type: 'tank', name: 'PTB-2500', fuel: 2000, mass: 210, L: 7.2, d: 0.86, fins: 3, col: 0xb4b8b8 },
+  'PTB-1500': { type: 'tank', name: 'PTB-1500 (C/L)', fuel: 1200, mass: 130, L: 6.0, d: 0.72, fins: 0, col: 0xa7aeab },
+  'PTB-1150': { type: 'tank', name: 'PTB-1150', fuel: 920, mass: 100, L: 5.6, d: 0.64, fins: 3, col: 0xa7aeab },
+  'PTB-800':  { type: 'tank', name: 'PTB-800', fuel: 640, mass: 75, L: 5.0, d: 0.6, fins: 3, col: 0xb9bdc0 },
+  'PTB-490':  { type: 'tank', name: 'PTB-490', fuel: 390, mass: 55, L: 4.2, d: 0.5, fins: 3, col: 0xb9bdc0 },
+  'SUU-23P':  { type: 'gunpod', name: 'SUU-23/A gun pod', gun: 'SUU-23', mass: 780, L: 5.0, d: 0.56 },
+  'UPK-23P':  { type: 'gunpod', name: 'UPK-23-250 gun pod', gun: 'UPK-23', mass: 245, L: 3.1, d: 0.48 },
+});
 for (const k in WEAPONS) WEAPONS[k].id = k;
 
 // Missile visual specs (meters): length, diameter, color, fin layout
@@ -303,6 +402,10 @@ const MISSILE_MODELS = {
   r27er: { L: 4.78, d: 0.26, col: 0xd6d8d0, band: 0x4a4a42, nose: 'ogive', fins: [{ at: 0.93, span: 0.38, ch: 0.35 }, { at: 0.45, span: 0.32, ch: 0.6 }], canard: { at: 0.2, span: 0.3, ch: 0.25 } },
   r33:   { L: 4.15, d: 0.38, col: 0xe6e6e0, band: 0x4a4a42, nose: 'ogive', fins: [{ at: 0.92, span: 0.45, ch: 0.5 }, { at: 0.45, span: 0.25, ch: 0.8 }] },
 };
+
+// External drag (CD increment) and radar cross-section (m²) added by a store
+function storeDrag(w, internal) { if (internal) return 0; if (w.type === 'tank') return 0.0011 + w.d * 0.0032; if (w.type === 'gunpod') return 0.0024; const d = MISSILE_MODELS[w.model].d; return d < 0.15 ? 0.0006 : d < 0.21 ? 0.0009 : 0.0015; }
+function storeRCS(w, internal) { if (internal) return 0; if (w.type === 'tank') return 0.25 + w.d * 0.2; if (w.type === 'gunpod') return 0.12; const d = MISSILE_MODELS[w.model].d; return d < 0.15 ? 0.025 : d < 0.21 ? 0.045 : 0.09; }
 
 // ==== 02_modelkit.js ====
 // ---------- Procedural geometry kit for aircraft modeling ----------
@@ -702,6 +805,29 @@ MK.gearLeg = function (top, len, wr, nW, mats, opts = {}) {
   return grp;
 };
 
+// Drop tank / gun pod meshes (axis along -Z, top of store at y = 0)
+MK.storeCache = {};
+MK.storeMesh = function (w) {
+  let c = MK.storeCache[w.id];
+  if (!c) {
+    const L = w.L, r = w.d / 2, pts = [];
+    if (w.type === 'gunpod') {
+      pts.push([0.02, L / 2 + 0.25], [0.05, L / 2 + 0.25], [0.06, L / 2 - 0.02], [r * 0.7, L / 2 - 0.1], [r, L / 2 - 0.5], [r, -L / 2 + 0.3], [r * 0.7, -L / 2], [0.01, -L / 2]);
+    } else {
+      const N = 9; for (let i = 0; i <= N; i++) { const t = i / N; pts.push([Math.max(0.01, r * Math.sqrt(1 - Math.pow(1 - t, 2.2))), L / 2 - t * L * 0.32]); }
+      pts.push([r, -L / 2 + L * 0.3]); pts.push([r * 0.72, -L / 2 + L * 0.1]); pts.push([r * 0.28, -L / 2]); pts.push([0.01, -L / 2]);
+    }
+    const geo = new THREE.LatheGeometry(pts.map(([a, b]) => new THREE.Vector2(a, b)), 20); geo.rotateX(-Math.PI / 2);
+    const fins = [];
+    if (w.fins) for (let i = 0; i < w.fins; i++) { const f = new THREE.BoxGeometry(0.02, r * 0.9, L * 0.14); f.translate(0, r * 0.95, L / 2 - L * 0.1); f.rotateZ(Math.PI + (i - 1) * (Math.PI * 2 / 3)); fins.push(f); }
+    const mat = new THREE.MeshStandardMaterial({ color: w.type === 'gunpod' ? 0x6b7064 : w.col, roughness: 0.55, metalness: 0.25 });
+    c = MK.storeCache[w.id] = { geo, fin: fins.length ? MK.merge(fins) : null, mat };
+  }
+  const g = new THREE.Group(), m = new THREE.Mesh(c.geo, c.mat); m.position.y = -w.d / 2; m.castShadow = true; g.add(m);
+  if (c.fin) { const f = new THREE.Mesh(c.fin, c.mat); f.position.y = -w.d / 2; f.castShadow = true; g.add(f); }
+  return g;
+};
+
 // ==== 03_materials.js ====
 // ---------- Aircraft materials: procedural camouflage + panel lines shader ----------
 const MAT = {};
@@ -1051,13 +1177,17 @@ class ACB {
   }
   hp(pos, kind, opts = {}) {
     const p = new V3(pos[0], pos[1], pos[2] - MK.ZC);
-    const h = { pos: p, kind, bay: opts.bay, side: Math.sign(pos[0]) || 0, pylonH: opts.pylonH || 0, rail: opts.rail, mesh: null, ok: opts.ok || null };
+    const h = { pos: p, kind, bay: opts.bay, side: Math.sign(pos[0]) || 0, pylonH: opts.pylonH || 0, rail: opts.rail, mesh: null, ok: opts.ok || null, top: opts.top, pyl: opts.pyl || null };
     this.hard.push(h); return h;
   }
   pylon(x, yTop, yBot, z0, z1) {
-    for (const side of x === 0 ? [1] : [1, -1]) {
+    for (const side of x === 0 ? [1] : [1, -1]) this.detail.add(this.makePylon(x * side, yTop, yBot, z0, z1));
+  }
+  makePylon(x, yTop, yBot, z0, z1) {
+    {
+      const side = 1, zs = MK.ZC; MK.ZC = this.def.zc;
       const g = MK.loft([{ z: z0, x: x * side, y: (yTop + yBot) / 2, w: 0.04, t: (yTop - yBot) / 2, b: (yTop - yBot) / 2, n: 6 }, { z: z0 + 0.4, x: x * side, y: (yTop + yBot) / 2, w: 0.07, t: (yTop - yBot) / 2, b: (yTop - yBot) / 2, n: 6 }, { z: z1 - 0.4, x: x * side, y: (yTop + yBot) / 2, w: 0.07, t: (yTop - yBot) / 2, b: (yTop - yBot) / 2, n: 6 }, { z: z1, x: x * side, y: (yTop + yBot) / 2 + 0.05, w: 0.03, t: (yTop - yBot) / 2 - 0.05, b: (yTop - yBot) / 2 - 0.05, n: 6 }], { seg: 12, sub: 1, capStart: true, capEnd: true });
-      this.m(g, this.skin, this.detail);
+      MK.ZC = zs; MK.addApos(g); const me = new THREE.Mesh(g, this.skin); me.castShadow = true; me.receiveShadow = true; me.userData.cockpitHide = true; return me;
     }
   }
   bayDoor(kind, x0, x1, y, z0, z1) {
@@ -1168,6 +1298,7 @@ MODELS.f22 = (b) => {
   b.pilot([0, 0.95, 5.0]);
   for (let i = 0; i < 3; i++) { b.hp([-0.5 + i * 0.5, -0.38, 10.3], 'bay', { bay: 'main' }); b.hp([-0.5 + i * 0.5, -0.28, 10.3], 'bay', { bay: 'main' }); }
   b.hp([1.5, -0.3, 7.6], 'bay', { bay: 'side' }); b.hp([-1.5, -0.3, 7.6], 'bay', { bay: 'side' });
+  for (const x of [3.6, -3.6]) b.hp([x, -0.42, 11.6], 'pylon', { top: -0.4, pyl: [-0.02, -0.42, 10.4, 12.8] });
   b.finDecal(1.6, 0.42, 0.75, 'tail', 'BT|04-4101');
   b.sideInsignia(9.4, 0.2, 0.42);
   b.wingDecal(4.6, 10.8, 0.06, 0.55);
@@ -1206,7 +1337,8 @@ MODELS.f15 = (b) => {
   // stations: fuselage (AIM-7/120), wing center (AIM-120), wing rails (AIM-9)
   b.hp([0.95, -0.66, 9.8], 'fus'); b.hp([-0.95, -0.66, 9.8], 'fus'); b.hp([0.95, -0.66, 13.4], 'fus'); b.hp([-0.95, -0.66, 13.4], 'fus');
   b.hp([3.02, -0.26, 11.2], 'rail'); b.hp([-3.02, -0.26, 11.2], 'rail'); b.hp([3.58, -0.26, 11.2], 'rail'); b.hp([-3.58, -0.26, 11.2], 'rail');
-  b.hp([3.3, -0.4, 11.3], 'pylon'); b.hp([-3.3, -0.4, 11.3], 'pylon');
+  b.hp([3.3, -0.4, 11.3], 'pylon', { top: -0.18 }); b.hp([-3.3, -0.4, 11.3], 'pylon', { top: -0.18 });
+  b.hp([0, -0.78, 11.6], 'center', { top: -0.76, pyl: [-0.45, -0.78, 10.5, 12.8] });
   b.finDecal(1.8, 0.4, 0.8, 'tail', 'BT|86-0156');
   b.sideInsignia(10.8, 0.45, 0.42);
   b.wingDecal(4.6, 11.6, 0.33, 0.55);
@@ -1250,6 +1382,7 @@ MODELS.f14 = (b) => {
   b.pylon(2.1, 0.0, -0.32, 8.8, 10.8);
   b.hp([2.1, -0.56, 9.9], 'pylon'); b.hp([-2.1, -0.56, 9.9], 'pylon');
   b.hp([2.5, -0.38, 9.4], 'rail'); b.hp([-2.5, -0.38, 9.4], 'rail');
+  for (const x of [1.5, -1.5]) b.hp([x, -0.98, 11.6], 'pylon', { top: -0.96, pyl: [-0.78, -0.98, 10.6, 12.6] });
   b.finDecal(1.7, 0.4, 0.8, 'tail', 'BT|160 401');
   b.sideInsignia(11.2, 0.2, 0.42);
   b.wingDecal(2.0, 10.3, 0.26, 0.45);
@@ -1289,7 +1422,8 @@ MODELS.f4 = (b) => {
   // stations: 4 semi-recessed sparrows, 4 sidewinders on inner pylons, centerline
   b.hp([0.72, -0.74, 10.4], 'fus'); b.hp([-0.72, -0.74, 10.4], 'fus'); b.hp([0.72, -0.74, 13.7], 'fus'); b.hp([-0.72, -0.74, 13.7], 'fus');
   b.hp([2.33, -0.72, 11.0], 'rail'); b.hp([-2.33, -0.72, 11.0], 'rail'); b.hp([2.87, -0.72, 11.0], 'rail'); b.hp([-2.87, -0.72, 11.0], 'rail');
-  b.hp([0, -1.05, 10.8], 'center');
+  b.hp([0, -1.05, 10.8], 'center', { top: -1.0 });
+  for (const x of [3.6, -3.6]) b.hp([x, -0.62, 11.6], 'pylon', { top: -0.6, pyl: [-0.38, -0.62, 10.4, 12.6] });
   b.finDecal(1.5, 0.38, 0.85, 'tail', 'BT|68-0303');
   b.sideInsignia(11.6, 0.3, 0.42);
   b.wingDecal(4.9, 12.2, -0.18, 0.5);
@@ -1328,7 +1462,7 @@ MODELS.su57 = (b) => {
   b.hp([0.4, -0.2, 12.8], 'bay', { bay: 'main' }); b.hp([-0.4, -0.2, 12.8], 'bay', { bay: 'main' });
   b.hp([2.1, 0.0, 7.6], 'bay', { bay: 'side' }); b.hp([-2.1, 0.0, 7.6], 'bay', { bay: 'side' });
   b.pylon(3.7, 0.05, -0.2, 11.8, 13.6);
-  b.hp([3.7, -0.38, 12.6], 'pylon'); b.hp([-3.7, -0.38, 12.6], 'pylon');
+  b.hp([3.7, -0.38, 12.6], 'pylon', { top: -0.2 }); b.hp([-3.7, -0.38, 12.6], 'pylon', { top: -0.2 });
   b.sensorBall(0.22, 0.6, 3.25, 0.13);
   b.finDecal(1.3, 0.45, 0.75, 'star');
   b.sideNumber(4.0, -0.05, 0.32, String(50 + randi(1, 9)));
@@ -1363,7 +1497,7 @@ MODELS.mig31 = (b) => {
   b.gearLeg([-1.95, -0.85, 13.6], 1.55, 0.44, 2, { doorX: -0.4, wide: 1.2 });
   b.pilot([0, 1.12, 6.2]); b.pilot([0, 1.16, 8.4]);
   b.hp([0.72, -0.98, 12.4], 'fus'); b.hp([-0.72, -0.98, 12.4], 'fus'); b.hp([0.72, -0.98, 16.0], 'fus'); b.hp([-0.72, -0.98, 16.0], 'fus');
-  b.hp([3.2, 0.06, 14.2], 'pylon'); b.hp([-3.2, 0.06, 14.2], 'pylon'); b.hp([4.85, -0.04, 15.4], 'pylon'); b.hp([-4.85, -0.04, 15.4], 'pylon');
+  b.hp([3.2, 0.06, 14.2], 'pylon', { top: 0.28 }); b.hp([-3.2, 0.06, 14.2], 'pylon', { top: 0.28 }); b.hp([4.85, -0.04, 15.4], 'pylon'); b.hp([-4.85, -0.04, 15.4], 'pylon');
   b.finDecal(1.9, 0.45, 0.8, 'star');
   b.sideNumber(3.6, 0.0, 0.42, String(randi(10, 99)));
   b.wingDecal(4.8, 16.4, 0.62, 0.8);
@@ -1396,9 +1530,10 @@ MODELS.mig29 = (b) => {
   b.gearLeg([1.35, -0.55, 10.4], 1.5, 0.42, 1, { doorX: 0.35 });
   b.gearLeg([-1.35, -0.55, 10.4], 1.5, 0.42, 1, { doorX: -0.35 });
   b.pilot([0, 0.95, 4.9]);
-  b.hp([2.55, -0.42, 10.4], 'pylon'); b.hp([-2.55, -0.42, 10.4], 'pylon');
+  b.hp([2.55, -0.42, 10.4], 'pylon', { top: -0.2 }); b.hp([-2.55, -0.42, 10.4], 'pylon', { top: -0.2 });
   b.hp([3.5, -0.36, 11.2], 'pylon'); b.hp([-3.5, -0.36, 11.2], 'pylon');
   b.hp([4.4, -0.34, 11.9], 'pylon'); b.hp([-4.4, -0.34, 11.9], 'pylon');
+  b.hp([0, -0.42, 10.6], 'center', { top: -0.4, pyl: [-0.22, -0.42, 9.4, 11.8] });
   b.sensorBall(0.18, 0.62, 3.45, 0.12);
   b.finDecal(1.35, 0.45, 0.75, 'star');
   b.sideNumber(3.4, -0.05, 0.36, String(randi(10, 99)));
@@ -1436,8 +1571,8 @@ MODELS.mig21 = (b) => {
   b.pilot([0, 0.75, 4.25]);
   // gun gondola
   b.m(MK.loft([{ z: 5.4, x: 0, y: -0.6, w: 0.03, t: 0.03, b: 0.03 }, { z: 5.9, x: 0, y: -0.62, w: 0.14, t: 0.1, b: 0.12 }, { z: 7.2, x: 0, y: -0.62, w: 0.15, t: 0.1, b: 0.12 }, { z: 7.8, x: 0, y: -0.6, w: 0.04, t: 0.03, b: 0.03 }], { seg: 12, capStart: true, capEnd: true }), b.skin);
-  b.hp([1.45, -0.6, 8.4], 'pylon'); b.hp([-1.45, -0.6, 8.4], 'pylon'); b.hp([2.35, -0.62, 9.3], 'pylon'); b.hp([-2.35, -0.62, 9.3], 'pylon');
-  b.hp([0, -0.85, 7.4], 'center');
+  b.hp([1.45, -0.6, 8.4], 'pylon'); b.hp([-1.45, -0.6, 8.4], 'pylon'); b.hp([2.35, -0.62, 9.3], 'pylon', { top: -0.45 }); b.hp([-2.35, -0.62, 9.3], 'pylon', { top: -0.45 });
+  b.hp([0, -0.85, 7.4], 'center', { top: -0.8 });
   b.finDecal(1.0, 0.45, 0.7, 'star');
   b.sideNumber(2.0, 0.0, 0.34, String(randi(10, 99)));
   b.wingDecal(2.3, 9.4, -0.12, 0.55);
@@ -1476,10 +1611,12 @@ function buildAircraftModel(def, team) {
 
 // ==== 05_aircraft_data.js ====
 // ---------- Aircraft roster configuration ----------
+const MRM_US = ['AIM-120C', 'AIM-120D'];
 // fm = flight model; radar; loadouts map hardpoint index -> weapon id
 const AIRCRAFT = {
   f22: {
     id: 'f22', model: 'f22', name: 'F-22 Raptor', team: 'blue', country: 'United States', role: 'Fifth-generation air superiority fighter', zc: 10, len: 18.9, span: 13.6,
+    fuel: 8200, stations: [['Main bay', MRM_US, 1], ['Main bay', MRM_US, 1], ['Main bay', MRM_US, 1], ['Main bay', MRM_US, 1], ['Main bay', MRM_US, 1], ['Main bay', MRM_US, 1], ['Side bay', ['AIM-9X', 'AIM-9M'], 1], ['Side bay', ['AIM-9X', 'AIM-9M'], 1], ['Wing pylon', ['FT-600']], ['Wing pylon', ['FT-600']]],
     desc: 'Stealthy air dominance fighter with supercruise, thrust vectoring and the most capable radar on the Blue side. All weapons are carried internally to preserve its low radar signature.',
     ratings: { speed: 9, maneuver: 10, radar: 10, weapons: 7 },
     paint: { type: 1, c1: 0x8a9096, c2: 0x6a7076, scale: 0.16, metal: 0.5, rough: 0.42, radomeZ: 2.6, radome: 0x7d8288, burnZ: 16.4, bandY0: 2.95, bandY1: 3.12 },
@@ -1497,6 +1634,7 @@ const AIRCRAFT = {
   },
   f15: {
     id: 'f15', model: 'f15', name: 'F-15C Eagle', team: 'blue', country: 'United States', role: 'Heavy air superiority fighter', zc: 10.5, len: 19.4, span: 13.0,
+    fuel: 6100, stations: [['Fuselage', [...MRM_US, 'AIM-7M']], ['Fuselage', [...MRM_US, 'AIM-7M']], ['Fuselage', [...MRM_US, 'AIM-7M']], ['Fuselage', [...MRM_US, 'AIM-7M']], ['Wing rail', ['AIM-9M', 'AIM-9X', ...MRM_US]], ['Wing rail', ['AIM-9M', 'AIM-9X', ...MRM_US]], ['Wing rail', ['AIM-9M', 'AIM-9X', ...MRM_US]], ['Wing rail', ['AIM-9M', 'AIM-9X', ...MRM_US]], ['Wing pylon', ['FT-610']], ['Wing pylon', ['FT-610']], ['Centerline', ['FT-610']]],
     desc: 'A large, powerful twin-engine fighter with tremendous acceleration, a strong radar and a deep missile magazine. Fastest Blue aircraft at altitude, but less agile than the Raptor at low speed.',
     ratings: { speed: 10, maneuver: 7, radar: 8, weapons: 9 },
     paint: { type: 1, c1: 0x7f8b97, c2: 0x5f6c79, scale: 0.13, metal: 0.4, rough: 0.5, radomeZ: 2.9, radome: 0x8e979f, burnZ: 17.2, bandY0: 2.85, bandY1: 3.1, finStripe: 0 },
@@ -1515,6 +1653,7 @@ const AIRCRAFT = {
   },
   f14: {
     id: 'f14', model: 'f14', name: 'F-14B Tomcat', team: 'blue', country: 'United States', role: 'Long-range fleet interceptor', zc: 10, len: 19.1, span: 19.5,
+    fuel: 7350, stations: [['Tunnel', ['AIM-54C', 'AIM-7M']], ['Tunnel', ['AIM-54C', 'AIM-7M']], ['Tunnel', ['AIM-54C', 'AIM-7M']], ['Tunnel', ['AIM-54C', 'AIM-7M']], ['Glove pylon', ['AIM-54C', 'AIM-7M']], ['Glove pylon', ['AIM-54C', 'AIM-7M']], ['Shoulder rail', ['AIM-9M']], ['Shoulder rail', ['AIM-9M']], ['Nacelle', ['FT-267']], ['Nacelle', ['FT-267']]],
     desc: 'Two-seat fleet defender with variable-sweep wings and the long-range AWG-9 radar paired with the AIM-54 Phoenix. Wings sweep automatically with Mach number or manually with [V].',
     ratings: { speed: 9, maneuver: 6, radar: 9, weapons: 9 },
     paint: { type: 1, c1: 0xa4a9ad, c2: 0x8b9398, belly: 0xc8cbcc, scale: 0.12, metal: 0.25, rough: 0.6, radomeZ: 3.2, radome: 0x9aa0a3, burnZ: 17.6, bandY0: 2.85, bandY1: 3.05 },
@@ -1534,6 +1673,7 @@ const AIRCRAFT = {
   },
   f4: {
     id: 'f4', model: 'f4', name: 'F-4E Phantom II', team: 'blue', country: 'United States', role: 'Multirole fighter / interceptor', zc: 10, len: 19.2, span: 11.7,
+    fuel: 5600, stations: [['Sparrow well', ['AIM-7E', 'AIM-7M']], ['Sparrow well', ['AIM-7E', 'AIM-7M']], ['Sparrow well', ['AIM-7E', 'AIM-7M']], ['Sparrow well', ['AIM-7E', 'AIM-7M']], ['Inner rail', ['AIM-9J', 'AIM-9M']], ['Inner rail', ['AIM-9J', 'AIM-9M']], ['Inner rail', ['AIM-9J', 'AIM-9M']], ['Inner rail', ['AIM-9J', 'AIM-9M']], ['Centerline', ['FT-600C', 'SUU-23P']], ['Outer wing', ['FT-370']], ['Outer wing', ['FT-370']]],
     desc: 'A heavy, rugged Cold War veteran. Fast in a straight line but heavy in the turn, with older radar and missiles. Unforgiving at high angle of attack — fly it with energy and discipline.',
     ratings: { speed: 8, maneuver: 4, radar: 5, weapons: 7 },
     paint: { type: 2, c1: 0x9a7d57, c2: 0x5a6340, c3: 0x343c2a, belly: 0xcfcfc4, scale: 0.13, metal: 0.12, rough: 0.72, radomeZ: 2.8, radome: 0x34372f, burnZ: 15.0, bandY0: 2.62, bandY1: 2.8 },
@@ -1543,7 +1683,7 @@ const AIRCRAFT = {
     loadouts: [
       { name: 'F-4E Standard', st: { 0: 'AIM-7E', 1: 'AIM-7E', 2: 'AIM-7E', 3: 'AIM-7E', 4: 'AIM-9J', 5: 'AIM-9J', 6: 'AIM-9J', 7: 'AIM-9J' } },
       { name: 'Late Upgrade', st: { 0: 'AIM-7M', 1: 'AIM-7M', 2: 'AIM-7M', 3: 'AIM-7M', 4: 'AIM-9M', 5: 'AIM-9M', 6: 'AIM-9M', 7: 'AIM-9M' } },
-      { name: 'Gun Pod (F-4C)', st: { 0: 'AIM-7E', 1: 'AIM-7E', 2: 'AIM-7E', 3: 'AIM-7E', 4: 'AIM-9J', 5: 'AIM-9J', 6: 'AIM-9J', 7: 'AIM-9J', 8: 'pod' }, gun: 'SUU-23', massMul: 1.03 },
+      { name: 'Gun Pod (F-4C)', st: { 0: 'AIM-7E', 1: 'AIM-7E', 2: 'AIM-7E', 3: 'AIM-7E', 4: 'AIM-9J', 5: 'AIM-9J', 6: 'AIM-9J', 7: 'AIM-9J', 8: 'SUU-23P' } },
     ],
     ai: { style: 'old', alt: 7000, engage: 0.6, aggression: 0.55 },
     cockpit: { style: 'analog', mfd: 0, panel: '#2f3335', hud: '#ffb050', seats: 2 },
@@ -1551,6 +1691,7 @@ const AIRCRAFT = {
   },
   su57: {
     id: 'su57', model: 'su57', name: 'Su-57 Felon', team: 'red', country: 'Russia', role: 'Fifth-generation air superiority fighter', zc: 10.5, len: 20.1, span: 14.1,
+    fuel: 10300, stations: [['Main bay', ['R-77M', 'R-77'], 1], ['Main bay', ['R-77M', 'R-77'], 1], ['Main bay', ['R-77M', 'R-77'], 1], ['Main bay', ['R-77M', 'R-77'], 1], ['Side bay', ['R-74M', 'R-73'], 1], ['Side bay', ['R-74M', 'R-73'], 1], ['Wing pylon', ['R-77M', 'R-77', 'R-74M', 'R-73', 'PTB-2000']], ['Wing pylon', ['R-77M', 'R-77', 'R-74M', 'R-73', 'PTB-2000']]],
     desc: 'Super-manoeuvrable stealth fighter with 3D thrust vectoring, an IRST sensor and internal weapons bays. Extremely agile at low speed and deadly at all ranges.',
     ratings: { speed: 9, maneuver: 10, radar: 9, weapons: 7 },
     paint: { type: 3, c1: 0x9fb0bc, c2: 0x7a8d9c, c3: 0x56687a, scale: 0.12, metal: 0.35, rough: 0.5, radomeZ: 2.4, radome: 0x6f7f8b, burnZ: 17.4, bandY0: 2.4, bandY1: 2.6 },
@@ -1568,6 +1709,7 @@ const AIRCRAFT = {
   },
   mig31: {
     id: 'mig31', model: 'mig31', name: 'MiG-31BM Foxhound', team: 'red', country: 'Russia', role: 'Heavy long-range interceptor', zc: 12, len: 22.7, span: 13.5,
+    fuel: 16350, stations: [['Fuselage', ['R-37M', 'R-33']], ['Fuselage', ['R-37M', 'R-33']], ['Fuselage', ['R-37M', 'R-33']], ['Fuselage', ['R-37M', 'R-33']], ['Inner wing', ['R-77', 'R-73', 'R-60M', 'PTB-2500']], ['Inner wing', ['R-77', 'R-73', 'R-60M', 'PTB-2500']], ['Outer wing', ['R-73', 'R-60M', 'R-77']], ['Outer wing', ['R-73', 'R-60M', 'R-77']]],
     desc: 'A massive two-seat interceptor built for speed and altitude. The Zaslon radar sees farther than any other aircraft, and its long-range missiles out-reach everything — but it turns like a freight train.',
     ratings: { speed: 10, maneuver: 3, radar: 10, weapons: 9 },
     paint: { type: 1, c1: 0xa9aeb0, c2: 0x8c9396, scale: 0.1, metal: 0.4, rough: 0.55, radomeZ: 3.6, radome: 0xc9ccc7, burnZ: 20.6, bandY0: 3.25, bandY1: 3.45 },
@@ -1585,6 +1727,7 @@ const AIRCRAFT = {
   },
   mig29: {
     id: 'mig29', model: 'mig29', name: 'MiG-29 Fulcrum', team: 'red', country: 'Russia', role: 'Lightweight air superiority fighter', zc: 9, len: 17.3, span: 11.4,
+    fuel: 3500, stations: [['Inner wing', ['R-27R', 'R-27ER', 'R-77', 'R-73', 'R-60M', 'PTB-1150']], ['Inner wing', ['R-27R', 'R-27ER', 'R-77', 'R-73', 'R-60M', 'PTB-1150']], ['Mid wing', ['R-27R', 'R-27ER', 'R-77', 'R-73', 'R-60M']], ['Mid wing', ['R-27R', 'R-27ER', 'R-77', 'R-73', 'R-60M']], ['Outer wing', ['R-73', 'R-60M']], ['Outer wing', ['R-73', 'R-60M']], ['Centerline', ['PTB-1500']]],
     desc: 'A nimble, high-thrust dogfighter with helmet-cued R-73 missiles and a hard-hitting 30mm cannon. Shorter radar range and a smaller magazine, but lethal up close.',
     ratings: { speed: 8, maneuver: 9, radar: 6, weapons: 6 },
     paint: { type: 4, c1: 0xa7aeab, c2: 0x74807a, c3: 0x8e9893, belly: 0xb4c6d4, scale: 0.17, metal: 0.25, rough: 0.6, radomeZ: 2.6, radome: 0xd8dcd6, burnZ: 15.8, bandY0: 2.52, bandY1: 2.7 },
@@ -1602,6 +1745,7 @@ const AIRCRAFT = {
   },
   mig21: {
     id: 'mig21', model: 'mig21', name: 'MiG-21bis Fishbed', team: 'red', country: 'Soviet Union', role: 'Lightweight interceptor', zc: 7.5, len: 14.5, span: 7.15,
+    fuel: 2280, stations: [['Inner wing', ['R-3S', 'R-3R', 'R-13M', 'R-60M']], ['Inner wing', ['R-3S', 'R-3R', 'R-13M', 'R-60M']], ['Outer wing', ['R-3S', 'R-13M', 'R-60M', 'PTB-490']], ['Outer wing', ['R-3S', 'R-13M', 'R-60M', 'PTB-490']], ['Centerline', ['PTB-800', 'UPK-23P']]],
     desc: 'A small, fast, single-engine delta. Light and quick to accelerate, but its delta wing bleeds energy in hard turns and its radar and missiles are decades behind. A true test of skill.',
     ratings: { speed: 8, maneuver: 5, radar: 2, weapons: 3 },
     paint: { type: 1, c1: 0xb9bdc0, c2: 0xa4a9ad, scale: 0.3, metal: 0.85, rough: 0.3, burnZ: 13.2, bandY0: 2.3, bandY1: 2.5 },
@@ -1611,7 +1755,7 @@ const AIRCRAFT = {
     loadouts: [
       { name: 'Standard bis', st: { 0: 'R-3S', 1: 'R-3S', 2: 'R-60M', 3: 'R-60M' } },
       { name: 'Radar Intercept', st: { 0: 'R-3R', 1: 'R-3R', 2: 'R-13M', 3: 'R-13M' } },
-      { name: 'Gun Pod', st: { 0: 'R-60M', 1: 'R-60M', 2: 'R-60M', 3: 'R-60M', 4: 'pod' }, gun: 'UPK-23', massMul: 1.04 },
+      { name: 'Gun Pod', st: { 0: 'R-60M', 1: 'R-60M', 2: 'R-60M', 3: 'R-60M', 4: 'UPK-23P' } },
     ],
     ai: { style: 'old', alt: 6000, engage: 0.5, aggression: 0.75 },
     cockpit: { style: 'analog', mfd: 0, panel: '#3f5c58', hud: '#ffb050', seats: 1, ru: true, old: true },
@@ -1619,6 +1763,7 @@ const AIRCRAFT = {
   },
   transport: {
     id: 'transport', model: 'transport', name: 'VIP Transport', team: 'blue', country: '', role: 'Transport', zc: 15, len: 30, span: 40,
+    fuel: 20000, stations: [],
     ratings: { speed: 2, maneuver: 1, radar: 0, weapons: 0 },
     paint: { type: 1, c1: 0x9aa2a8, c2: 0x8a9298, belly: 0xb9bfc3, scale: 0.08, metal: 0.3, rough: 0.6, bandY0: 6.4, bandY1: 6.9 },
     fm: { mass: 70000, S: 200, Tdry: 160000, Tab: 160000, CD0: 0.028, K: 0.05, CLa: 5, CLmax: 1.6, stall: 15, alphaLim: 12, gLim: 2.5, pitchRate: 6, rollRate: 35, yawRate: 5, tau: 0.6, vmax: 0.75, spool: 3, fbw: true, hp: 160 },
@@ -1629,6 +1774,37 @@ const AIRCRAFT = {
   },
 };
 const BLUE_ROSTER = ['f22', 'f15', 'f14', 'f4'], RED_ROSTER = ['su57', 'mig31', 'mig29', 'mig21'];
+
+// ---------- Loadout physics: mass, fuel, drag, RCS ----------
+const FUEL = { k: 0.75 }, TSFC_DRY = 2.2e-5, TSFC_AB = 1.0e-4, TANK_G = 6.5;
+const _emptyMass = {};
+function acEmptyMass(def) {
+  if (_emptyMass[def.id] === undefined) { let m = 0; const st = def.loadouts[0].st; for (const k in st) m += WEAPONS[st[k]].mass || 0; _emptyMass[def.id] = def.fm.mass - 0.75 * def.fuel - m; }
+  return _emptyMass[def.id];
+}
+function presetLoadout(def, i) { const l = def.loadouts[i] || def.loadouts[0]; return { name: l.name, st: { ...l.st }, fuel: 1 }; }
+function fuelFlow(f, rpm, ab, dens) { return (f.Tdry * Math.max(rpm, 0.06) * TSFC_DRY + (f.Tab - f.Tdry) * ab * TSFC_AB) * dens * FUEL.k; }
+function loadoutStats(def, ld, fuelFrac = 1) {
+  const st = ld.st, out = { stores: 0, fuelInt: def.fuel * fuelFrac, fuelExt: 0, drag: 0, rcsAdd: 0, tanks: 0, msl: { 1: 0, 2: 0, 3: 0 }, gun: WEAPONS[def.gun] || null };
+  for (const k in st) {
+    const w = WEAPONS[st[k]]; if (!w) continue; const sd = def.stations[k]; const internal = !!(sd && sd[2]);
+    out.stores += w.mass || 0; out.drag += storeDrag(w, internal); out.rcsAdd += storeRCS(w, internal);
+    if (w.type === 'tank') { out.fuelExt += w.fuel; out.tanks++; }
+    else if (w.type === 'gunpod') out.gun = WEAPONS[w.gun];
+    else out.msl[w.type === 'ir' ? 1 : w.range < 50000 ? 2 : 3]++;
+  }
+  const f = def.fm;
+  out.empty = acEmptyMass(def);
+  out.mass = out.empty + out.stores + out.fuelInt + out.fuelExt;
+  out.rcs = def.radar.rcs + out.rcsAdd * (def.radar.gen >= 5 ? 2.5 : 1);
+  out.tw = f.Tab / (out.mass * G0); out.wl = out.mass / f.S;
+  out.gLim = out.tanks ? Math.min(f.gLim, TANK_G) : f.gLim;
+  const dens = Math.pow(airDensity(9000) / 1.225, 0.72), fuel = out.fuelInt + out.fuelExt;
+  out.abMin = FUEL.k ? fuel / fuelFlow(f, 1, 1, dens) / 60 : Infinity; out.cruiseMin = FUEL.k ? fuel / fuelFlow(f, 0.78, 0, dens) / 60 : Infinity;
+  out.detect = 85000 * Math.pow(out.rcs / 5, 0.25);
+  out.dragPct = out.drag / f.CD0 * 100;
+  return out;
+}
 
 // ==== 06_terrain.js ====
 // ---------- Terrain: heightmap generation + GPU CDLOD rendering ----------
@@ -2926,9 +3102,10 @@ class Aircraft {
     this.model = buildAircraftModel(this.def, team);
     this.root = new THREE.Group(); this.root.add(this.model.root); game.scene.add(this.root);
     this.root.matrixAutoUpdate = true;
-    const ld = this.def.loadouts[this.loadoutIdx] || this.def.loadouts[0]; this.loadout = ld;
-    this.fm = new FlightModel(this.def, ld.massMul || 1);
-    this.rcs = this.def.radar.rcs * (ld.rcsMul || 1);
+    const ld = opts.custom || this.def.loadouts[this.loadoutIdx] || this.def.loadouts[0]; this.loadout = ld;
+    this.fuelFrac = opts.custom ? (opts.custom.fuel ?? 1) : (opts.fuel ?? 0.75);
+    this.fm = new FlightModel(this.def); this.emptyMass = this.def.fuel ? acEmptyMass(this.def) : this.def.fm.mass;
+    this.rcs = this.def.radar.rcs;
     // flames
     this.flames = this.model.nozzles.map((n) => { const f = FX.makeFlame(n.r, n.rect); f.position.copy(n.pos); this.model.root.add(f); return f; });
     // vapor cone
@@ -2962,25 +3139,33 @@ void main(){
   }
   setupWeapons() {
     const ld = this.loadout, def = this.def;
-    const gid = ld.gun || def.gun;
-    this.gun = gid ? { w: WEAPONS[gid], ammo: WEAPONS[gid].ammo, cd: 0, heat: 0 } : null;
+    let gid = def.gun;
     for (const s of this.stations || []) if (s.mesh) s.mesh.parent && s.mesh.parent.remove(s.mesh);
     for (const p of this.pods || []) p.parent && p.parent.remove(p);
-    this.stations = []; this.externals = 0; this.pods = [];
+    this.stations = []; this.externals = 0; this.pods = []; this.tanks = []; this.storeMass = 0; this.dragIdx = 0; this.rcsAdd = 0;
+    const stDef = def.stations || [];
     this.model.hard.forEach((h, k) => {
-      const wid = ld.st[k]; if (!wid) return;
-      if (wid === 'pod') {
-        const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 3.0, 14), MAT.getCommon().tank); pod.rotation.x = Math.PI / 2; pod.position.copy(h.pos);
-        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 8), MAT.getCommon().tank); nose.position.set(0, 1.5, 0); pod.add(nose);
-        this.model.detail.add(pod); this.pods.push(pod); this.externals++; return;
+      const wid = ld.st[k]; const w = WEAPONS[wid]; if (!w) return;
+      const internal = h.kind === 'bay';
+      this.storeMass += w.mass || 0; this.dragIdx += storeDrag(w, internal); this.rcsAdd += storeRCS(w, internal);
+      if (w.type === 'tank' || w.type === 'gunpod') {
+        const g = MK.storeMesh(w); g.position.copy(h.pos); g.position.y = (h.top ?? h.pos.y + w.d / 2);
+        if (h.pyl) { const py = this.model.makePylon(h.pos.x, h.pyl[0], h.pyl[1], h.pyl[2], h.pyl[3]); g.position.y = h.pyl[1] + 0.02; this.model.detail.add(py); this.pods.push(py); }
+        this.model.detail.add(g); this.pods.push(g); this.externals++;
+        if (w.type === 'gunpod') gid = w.gun;
+        else this.tanks.push({ k, w, hp: h, mesh: g, fuel: w.fuel, dropped: false });
+        return;
       }
-      const w = WEAPONS[wid];
       const mesh = MK.missileMesh(w.model); mesh.position.copy(h.pos);
-      if (h.kind === 'bay') mesh.visible = false; else this.externals++;
+      if (internal) mesh.visible = false; else this.externals++;
       if (h.kind === 'pylon' && h.pylonH) mesh.position.y -= h.pylonH;
       this.model.root.add(mesh);
       this.stations.push({ k, wid, w, hp: h, mesh, fired: false });
     });
+    if (ld.gun) gid = ld.gun;
+    this.gun = gid ? { w: WEAPONS[gid], ammo: WEAPONS[gid].ammo, cd: 0, heat: 0 } : null;
+    this.fuel = (def.fuel || 0) * this.fuelFrac; this.flameout = false;
+    this.updateStores();
     this.slots = { 1: [], 2: [], 3: [] };
     for (const s of this.stations) { const sl = s.w.type === 'ir' ? 1 : s.w.range < 50000 ? 2 : 3; s.slot = sl; this.slots[sl].push(s); }
     this.selected = this.slots[2].length ? 2 : this.slots[3].length ? 3 : 1;
@@ -2988,7 +3173,29 @@ void main(){
     this.bayAnim = { main: 0, side: 0 }; this.bayHold = { main: 0, side: 0 }; this.pendingLaunch = [];
     this.lastSide = 1;
   }
-  slotName(sl) { const s = this.slots[sl]; return s && s.length ? s[0].w.name : '—'; }
+  slotName(sl) { const s = this.slots[sl]; if (!s || !s.length) return '—'; const n = s.find((q) => !q.fired); return (n || s[0]).w.name; }
+  get fuelExt() { let f = 0; for (const t of this.tanks) if (!t.dropped) f += t.fuel; return f; }
+  get fuelTotal() { return this.fuel + this.fuelExt; }
+  updateStores() {
+    this.rcs = this.def.radar.rcs + this.rcsAdd * (this.def.radar.gen >= 5 ? 2.5 : 1);
+    this.hasTanks = this.tanks.some((t) => !t.dropped);
+  }
+  storeReleased(w, internal) { this.storeMass -= w.mass || 0; this.dragIdx = Math.max(0, this.dragIdx - storeDrag(w, internal)); this.rcsAdd = Math.max(0, this.rcsAdd - storeRCS(w, internal)); this.updateStores(); }
+  jettison() {
+    const live = this.tanks.filter((t) => !t.dropped); if (!live.length) return false;
+    for (const t of live) {
+      t.dropped = true; this.storeReleased(t.w, false);
+      const m = t.mesh; m.updateWorldMatrix(true, false);
+      const wp = new V3(), wq = new QT(); m.getWorldPosition(wp); m.getWorldQuaternion(wq);
+      m.parent.remove(m); const i = this.pods.indexOf(m); if (i >= 0) this.pods.splice(i, 1); this.externals--;
+      if (this.game.drops && this.game.scene) {
+        m.position.copy(wp); m.quaternion.copy(wq); this.game.scene.add(m);
+        this.game.drops.push({ mesh: m, vel: this.vel.clone().add(this.dir(new V3(), rand(-1, 1), -3, 0)), spin: new V3(rand(-0.4, 0.4), rand(-0.2, 0.2), rand(-1.2, 1.2)).multiplyScalar(t.hp.side || 1), t: 0 });
+      }
+    }
+    if (this.isPlayer) { AUDIO.tone(140, 0.18, 0.25, 'triangle'); this.game.hud.message('TANKS JETTISONED', '#cfe3ef', 1.5); }
+    return true;
+  }
   slotCount(sl) { return (this.slots[sl] || []).filter((s) => !s.fired).length; }
   spawn(pos, heading, speed, alt) {
     this.pos.copy(pos); this.quat.setFromEuler(new THREE.Euler(0, -heading, 0, 'YXZ'));
@@ -3034,7 +3241,16 @@ void main(){
     const milCmd = Math.min(thrCmd / 0.9, 1), abCmd = thrCmd > 0.9 ? (thrCmd - 0.9) / 0.1 : 0;
     this.rpm = damp(this.rpm, milCmd, 1.6 / f.spool, dt);
     this.ab = damp(this.ab, this.rpm > 0.92 ? abCmd : 0, 3.0, dt);
-    const engMul = clamp(engOK * 1.15, 0, 1);
+    // fuel: external tanks feed first
+    if (this.def.fuel && this.alive) {
+      const dens = Math.pow(rho / 1.225, 0.72), burn = fuelFlow(f, this.rpm, this.ab, dens) * dt * engOK;
+      let need = burn;
+      if (this.hasTanks) { const live = this.tanks.filter((t) => !t.dropped && t.fuel > 0); for (const t of live) { const take = Math.min(t.fuel, need / live.length); t.fuel -= take; } need = live.length ? 0 : need; }
+      if (need > 0 && (this.isPlayer || this.fuel > this.def.fuel * 0.12)) this.fuel = Math.max(0, this.fuel - need);
+      if (this.fuel <= 0 && !this.fuelExt) this.flameout = true;
+      fm.mass = this.emptyMass + this.storeMass + this.fuel + this.fuelExt;
+    }
+    const engMul = clamp(engOK * 1.15, 0, 1) * (this.flameout ? 0 : 1);
     const T = fm.thrust(this.rpm, this.ab, h, this.mach) * engMul;
     // sweep (F-14)
     let sw = 0;
@@ -3056,7 +3272,7 @@ void main(){
     this.stalled = aa > sa * 1.02 && V > 20;
     const K = f.K * (fm.sweepDef ? lerp(0.85, 1.3, sw) : 1);
     let CD = f.CD0 + K * CL * CL + fm.Kw * waveF(this.mach) * (fm.sweepDef ? fm.sweepWave(sw) : 1);
-    CD += this.gearA * 0.025 + this.flaps * 0.04 + this.brake * 0.09 + this.externals * 0.0009 + (aa > sa ? 1.1 * Math.sin(aa) * Math.sin(aa) : 0);
+    CD += this.gearA * 0.025 + this.flaps * 0.04 + this.brake * 0.09 + this.dragIdx + (aa > sa ? 1.1 * Math.sin(aa) * Math.sin(aa) : 0);
     CD += (1 - this.comp.body) * 0.01 + (2 - this.comp.wingL - this.comp.wingR) * 0.008;
     // directions
     const fwd = _v3.set(0, 0, -1).applyQuaternion(this.quat), right = _v4.set(1, 0, 0).applyQuaternion(this.quat);
@@ -3077,7 +3293,7 @@ void main(){
     let eff = clamp(q / 24000, 0.04, 1.0);
     const tvcEff = f.tvc ? clamp(this.rpm, 0, 1) * 0.6 : 0;
     const pEff = Math.max(eff, tvcEff), rEff = clamp(q / 16000, 0.08, 1) * (fm.sweepDef ? lerp(1, 0.65, sw) : 1);
-    const gLim = f.gLim * (this.isPlayer ? 1 : 1);
+    const gLim = this.hasTanks ? Math.min(f.gLim, TANK_G) : f.gLim;
     const qByG = (gLim * G0) / Math.max(V, 40) * 1.08;
     const pitchMax = Math.min(f.pitchRate * DEG * (f.tvc && V < 220 ? 1.7 : 1), qByG + (f.tvc ? 0.12 : 0.03));
     let tq = c.pitch >= 0 ? c.pitch * pitchMax * pEff : c.pitch * Math.min(pitchMax * 0.6, (3.0 * G0) / Math.max(V, 40)) * pEff;
@@ -3244,7 +3460,7 @@ void main(){
     for (let i = this.pendingLaunch.length - 1; i >= 0; i--) { const p = this.pendingLaunch[i]; p.t -= dt; if (p.t <= 0) { this.launch(p.st, p.target, true); this.pendingLaunch.splice(i, 1); } }
   }
   launch(st, target, eject) {
-    st.mesh.visible = false;
+    st.mesh.visible = false; this.storeReleased(st.w, st.hp.kind === 'bay');
     const p = this.toWorld(st.hp.pos.clone());
     this.game.weapons.missile(this, st.w, p, target, eject || st.hp.kind === 'fus');
   }
@@ -3816,7 +4032,7 @@ class AIPilot {
     const a = this.ac, g = a.game; if (!a.alive) { a.ctl.gun = false; return; }
     this.t += dt; this.decT -= dt;
     if (a.def.ai.style === 'transport') return this.transport(dt);
-    if (this.decT <= 0) { this.decT = this.sk.react * rand(0.6, 1.2); this.decide(); }
+    if (this.decT <= 0) { this.decT = this.sk.react * rand(0.6, 1.2); this.decide(); if (a.hasTanks && (this.state === 'dogfight' || this.state === 'defend' || a.fuelExt < 1)) a.jettison(); }
     let gFrac = this.sk.gFrac * this.gf, d = this.desired.clone();
     a.ctl.gun = false;
     switch (this.state) {
@@ -3880,7 +4096,7 @@ class AIPilot {
       if (!t.alive || t.team === a.team) return;
       const d = t.pos.distanceTo(a.pos); const off = 1 - _v1.copy(t.pos).sub(a.pos).normalize().dot(a.fwd);
       let s = d * (1 + off * 0.6);
-      if (t.isObjective) s *= 0.45;
+      if (t.isObjective) s *= t.striker ? 0.8 : 0.45;
       if (t.radar && t.radar.lock === a) s *= 0.7;
       if (t === this.target) s *= 0.8;
       if (s < bs) { bs = s; best = t; }
@@ -3891,14 +4107,14 @@ class AIPilot {
     this.target = best;
     if (!best) { this.state = 'patrol'; return; }
     const d = best.pos.distanceTo(a.pos);
-    this.state = d < (g.mode === 'dogfight' ? 9000 : 6500) ? 'dogfight' : 'bvr';
+    this.state = d < ((g.M && g.M.close) ? 9000 : 6500) ? 'dogfight' : 'bvr';
     // lock management
     if (a.canLock(best)) { if (a.radar.lock !== best && (a.def.radar.range > 0)) a.lockTarget(best); }
     else if (a.radar.lock && !a.radar.lock.alive) a.lockTarget(null);
   }
   patrolDir(dt) {
     const a = this.ac, p = this.patrol || new V3(0, 0, 0);
-    const alt = this.p.alt * (a.game.mode === 'dogfight' ? 0.6 : 1);
+    const alt = this.p.alt * ((a.game.M && a.game.M.close) ? 0.6 : 1);
     const to = new V3(p.x - a.pos.x, 0, p.z - a.pos.z); const dd = to.length();
     if (dd < 3000) { // orbit around point (racetrack-ish)
       const ang = this.t * 0.03 + a.id; to.set(Math.cos(ang) * 8000 + p.x - a.pos.x, 0, Math.sin(ang) * 8000 + p.z - a.pos.z);
@@ -3992,7 +4208,7 @@ class AIPilot {
   raid(dt) {
     const a = this.ac, T = a.game.world.terrain, r = a.raid;
     const to = new V3(r.x - a.pos.x, 0, r.z - a.pos.z).normalize();
-    const want = Math.max(T.height(a.pos.x + a.vel.x * 8, a.pos.z + a.vel.z * 8), T.height(a.pos.x, a.pos.z)) + 1800;
+    const want = Math.max(T.height(a.pos.x + a.vel.x * 8, a.pos.z + a.vel.z * 8), T.height(a.pos.x, a.pos.z)) + (a.striker ? 1100 : 1800);
     to.y = clamp((want - a.pos.y) / 2500, -0.25, 0.3); this.thr = 0.97; return to;
   }
   extend(dt) {
@@ -4026,8 +4242,10 @@ class AIPilot {
   transport(dt) {
     const a = this.ac; const wp = this.waypoints && this.waypoints[this.wpi];
     if (!wp) { this.steer(a.fwd.clone().setY(0), 0.4); a.ctl.thr = 0.8; return; }
-    const to = new V3(wp.x - a.pos.x, 0, wp.z - a.pos.z); if (to.length() < 2500) this.wpi = Math.min(this.wpi + 1, this.waypoints.length - 1);
-    to.normalize(); to.y = clamp((wp.y - a.pos.y) / 2500, -0.15, 0.15);
+    const to = new V3(wp.x - a.pos.x, 0, wp.z - a.pos.z); if (to.length() < 2500) this.wpi = this.loop ? (this.wpi + 1) % this.waypoints.length : Math.min(this.wpi + 1, this.waypoints.length - 1);
+    const hf = Math.atan2(a.fwd.x, -a.fwd.z), dh = clamp(wrapPi(Math.atan2(to.x, -to.z) - hf), -0.3, 0.3);
+    const up = _v4.set(0, 1, 0).applyQuaternion(a.quat);
+    to.set(Math.sin(hf + dh), 0, -Math.cos(hf + dh)); to.y = clamp((wp.y - a.pos.y) / 2500, -0.15, 0.15) + clamp(-a.vel.y / 120, -0.1, 0.1) + (up.y < 0.75 ? 0.06 : 0);
     const T = a.game.world.terrain; const ah = T.height(a.pos.x + a.vel.x * 10, a.pos.z + a.vel.z * 10);
     if (a.pos.y < ah + 500) to.y = 0.3;
     this.steer(to, 0.5); a.ctl.thr = 0.85;
@@ -4061,7 +4279,7 @@ class HUD {
     return { x: (out.x * 0.5 + 0.5) * this.W, y: (-out.y * 0.5 + 0.5) * this.H, ok: !behind && out.z < 1 };
   }
   dir2screen(d) { return this.project(_v2.copy(this.game.camera.position).addScaledVector(d, 1000)); }
-  units() { const m = this.game.settings.units === 'metric'; return { spd: m ? (v) => v * 3.6 : (v) => v * KT, alt: m ? (h) => h : (h) => h * FT, su: m ? 'KMH' : 'KT', au: m ? 'M' : 'FT', dist: (d) => (m ? (d / 1000).toFixed(d < 10000 ? 1 : 0) + 'km' : (d / 1852).toFixed(d < 18520 ? 1 : 0) + 'nm') }; }
+  units() { const m = this.game.settings.units === 'metric'; return { fuel: m ? (k) => (k / 1000).toFixed(1) + 't' : (k) => (k * 2.20462 / 1000).toFixed(1) + 'k LB', spd: m ? (v) => v * 3.6 : (v) => v * KT, alt: m ? (h) => h : (h) => h * FT, su: m ? 'KMH' : 'KT', au: m ? 'M' : 'FT', dist: (d) => (m ? (d / 1000).toFixed(d < 10000 ? 1 : 0) + 'km' : (d / 1852).toFixed(d < 18520 ? 1 : 0) + 'nm') }; }
   txt(s, x, y, al = 'left', font) { const g = this.g; if (font) g.font = font; g.textAlign = al; g.strokeText(s, x, y); g.fillText(s, x, y); }
   draw(dt) {
     const G = this.game, p = G.player, g = this.g, S = this.S;
@@ -4291,6 +4509,7 @@ class HUD {
     if (p.gun) line(`GUN  ${pad(p.gun.ammo, 3)}  ${p.gun.w.name.split(' ')[0]}`, true, p.gun.ammo === 0 ? '#ff5040' : null);
     for (const sl of [1, 2, 3]) { const n = p.slotCount(sl); if (!p.slots[sl].length) continue; line(`${sl} ${sl === p.selected ? '▶' : ' '} ${p.slotName(sl).padEnd(8)} x${n}`, sl === p.selected, n === 0 ? '#ff5040' : null); }
     line(`FLR ${pad(p.flares, 2)}  CHF ${pad(p.chaff, 2)}`, true, p.flares < 6 ? '#ffb43c' : null);
+    if (p.def.fuel) { const U = this.units(), fr = p.fuel / p.def.fuel, ext = p.fuelExt; line(`FUEL ${U.fuel(p.fuel)}${ext > 0 ? ' +' + U.fuel(ext) + ' EXT' : p.hasTanks ? ' TANKS DRY' : ''}`, true, p.flameout ? '#ff4030' : fr < 0.2 ? '#ffb43c' : null); }
     const st = [];
     if (p.gear > 0) st.push('GEAR'); if (p.flaps) st.push('FLAPS'); if (p.brake > 0.5) st.push('BRAKE');
     if (p.fm.sweepDef) st.push('WING ' + (p.sweepMode === 'auto' ? 'AUTO' : p.sweepMode === 'aft' ? 'AFT' : 'FWD') + ' ' + Math.round(lerp(p.fm.sweepDef.min, p.fm.sweepDef.max, p.sweep)) + '°');
@@ -4405,11 +4624,15 @@ class HUD {
     for (const s of [2, 4]) { const x = p.pos.x + p.vel.x * s, z = p.pos.z + p.vel.z * s; if (p.pos.y + p.vel.y * s < T.height(x, z) + 50) pull = true; }
     if (pull) w.push(['PULL UP', '#ff2010', true]);
     if (p.stalled) w.push(['STALL', '#ffb43c', true]);
-    if (p.G > p.def.fm.gLim * 0.97) w.push(['OVER-G', '#ffb43c', false]);
+    if (p.G > (p.hasTanks ? Math.min(p.def.fm.gLim, TANK_G) : p.def.fm.gLim) * 0.97) w.push([p.hasTanks ? 'OVER-G (TANKS)' : 'OVER-G', '#ffb43c', false]);
     if (p.comp.eng < 0.3 || (p.engineCount === 2 && p.comp.eng2 < 0.3)) w.push(['ENGINE FAILURE', '#ff4030', false]);
     if (p.hp / p.maxHp < 0.3) w.push(['CRITICAL DAMAGE', '#ff4030', this.blink < 0.5]);
     if (p.comp.wingL < 0.5 || p.comp.wingR < 0.5) w.push(['WING DAMAGE', '#ffb43c', false]);
     if (p.comp.ctrl < 0.5) w.push(['CONTROLS DAMAGED', '#ffb43c', false]);
+    if (p.flameout) w.push(['FLAMEOUT — NO FUEL', '#ff4030', true]);
+    else if (p.def.fuel && p.fuelTotal < p.def.fuel * 0.08) w.push(['FUEL LOW', '#ff6030', true]);
+    else if (p.def.fuel && p.fuelTotal < p.def.fuel * 0.2) w.push(['BINGO FUEL', '#ffb43c', false]);
+    if (p.hasTanks && p.fuelExt <= 0) w.push(['TANKS EMPTY — JETTISON [' + keyName(G.settings.keys.jettison) + ']', '#ffd070', false]);
     if (G.outOfBounds) w.push(['RETURN TO BATTLE AREA ' + Math.ceil(G.outOfBounds), '#ffb43c', true]);
     let y = this.H / 2 + 60 * S;
     g.font = `bold ${Math.round(20 * S)}px Consolas, monospace`; g.textAlign = 'center';
@@ -4775,12 +4998,12 @@ const KEY_ACTIONS = [
   ['wpn3', 'Select long-range radar missiles', 'Digit3'], ['lock', 'Radar lock / cycle target', 'KeyR'], ['unlock', 'Break lock', 'KeyU'], ['radarRange', 'Radar range scale', 'KeyT'],
   ['radarPower', 'Radar on / off (emissions)', 'KeyY'], ['cm', 'Countermeasures (flare + chaff)', 'KeyX'], ['camera', 'Cycle camera', 'KeyC'], ['gear', 'Landing gear', 'KeyG'],
   ['flaps', 'Flaps', 'KeyF'], ['brake', 'Airbrake (hold)', 'KeyB'], ['sweep', 'Wing sweep mode (F-14)', 'KeyV'], ['zoom', 'Zoom (hold)', 'KeyZ'],
-  ['hud', 'Toggle HUD', 'KeyH'], ['lookBack', 'Look back (hold)', 'KeyL'],
+  ['hud', 'Toggle HUD', 'KeyH'], ['lookBack', 'Look back (hold)', 'KeyL'], ['jettison', 'Jettison drop tanks', 'KeyJ'],
 ];
 const DEFAULT_SETTINGS = {
   quality: 'medium', resScale: 1, fov: 70, shadows: true,
   master: 0.8, engine: 0.75, sfx: 0.85, warn: 0.7, music: 0,
-  units: 'imperial', hudColor: '#7dffa1', mouseFlight: false, mouseSens: 1, invertPitch: false, callsign: 'Phoenix', camShake: true,
+  units: 'imperial', fuelUse: 'normal', hudColor: '#7dffa1', mouseFlight: false, mouseSens: 1, invertPitch: false, callsign: 'Phoenix', camShake: true,
   keys: Object.fromEntries(KEY_ACTIONS.map((k) => [k[0], k[2]])),
 };
 const Settings = {
@@ -4846,12 +5069,13 @@ class UI {
   }
   show(id) {
     document.querySelectorAll('.screen').forEach((s) => s.classList.remove('on'));
-    const map = { menu: 'menu', aircraft: 'aircraftScreen', mode: 'modeScreen', map: 'mapScreen', settings: 'settingsScreen', pause: 'pauseScreen', results: 'resultsScreen' };
+    const map = { menu: 'menu', aircraft: 'aircraftScreen', mode: 'modeScreen', loadout: 'loadoutScreen', map: 'mapScreen', settings: 'settingsScreen', pause: 'pauseScreen', results: 'resultsScreen' };
     if (id && map[id]) el(map[id]).classList.add('on');
     this.cur = id;
     if (id === 'menu') this.summary();
     if (id === 'aircraft') this.buildAircraft();
     if (id === 'mode') this.buildModes();
+    if (id === 'loadout') { this.loSel = null; this.buildLoadout(); }
     if (id === 'map') this.buildMaps();
     if (id === 'settings') this.buildSettings();
     this.game.onScreen(id);
@@ -4859,7 +5083,8 @@ class UI {
   act(a) {
     const G = this.game;
     switch (a) {
-      case 'play': G.startMatch(); break;
+      case 'play': if (this.cur === 'loadout') G.startMatch(); else this.show('mode'); break;
+      case 'loadout': Settings.saveCfg(G.cfg); this.show('loadout'); break;
       case 'menu': this.show('menu'); Settings.saveCfg(G.cfg); break;
       case 'aircraft': case 'mode': case 'map': this.show(a); break;
       case 'settings': this.prevScreen = 'menu'; this.show('settings'); break;
@@ -4875,7 +5100,7 @@ class UI {
     el('summary').innerHTML = `<div class="k" style="margin-bottom:8px">Mission Setup</div>
       <div class="row"><span class="k">Aircraft</span><b>${d.name}</b></div>
       <div class="row"><span class="k">Team</span><span class="teamtag ${d.team}">${d.team.toUpperCase()}</span></div>
-      <div class="row"><span class="k">Loadout</span><b>${d.loadouts[c.loadout].name}</b></div>
+      <div class="row"><span class="k">Loadout</span><b>${this.game.playerLoadout().name}</b></div>
       <div class="row"><span class="k">Mode</span><b>${MODES[c.mode].name}</b></div>
       <div class="row"><span class="k">Map</span><b>${MAPS[c.map].name}</b></div>
       <div class="row"><span class="k">Difficulty</span><b>${AI_SKILL[c.difficulty].name}</b></div>
@@ -4896,31 +5121,147 @@ class UI {
     }
     const d = AIRCRAFT[c.ac];
     const bar = (lbl, v) => `<div class="stat"><span>${lbl}</span><div class="bar"><i style="width:${v * 10}%"></i></div></div>`;
-    const ld = d.loadouts[c.loadout];
-    const wl = {}; for (const k in ld.st) { const w = ld.st[k]; if (w === 'pod') continue; wl[w] = (wl[w] || 0) + 1; }
-    const gun = WEAPONS[ld.gun || d.gun];
+    const ld = G.playerLoadout();
+    const wl = {}; let gun = WEAPONS[d.gun]; for (const k in ld.st) { const w = ld.st[k]; if (WEAPONS[w].type === 'gunpod') { gun = WEAPONS[WEAPONS[w].gun]; continue; } wl[w] = (wl[w] || 0) + 1; }
     el('acInfo').innerHTML = `<div class="t"><h2>${d.name}</h2><span class="teamtag ${d.team}">${d.team.toUpperCase()} • ${d.country}</span></div>
       <div class="meta">${d.role} • Top speed M${d.fm.vmax.toFixed(1)} • ${d.fm.gLim}G • ${d.cockpit.style} cockpit</div>
       <div class="desc">${d.desc}</div>
       <div class="stats">${bar('Speed', d.ratings.speed)}${bar('Maneuver', d.ratings.maneuver)}${bar('Radar', d.ratings.radar)}${bar('Weapons', d.ratings.weapons)}</div>
-      <div class="loads">${d.loadouts.map((l, i) => `<button class="sbtn ${i === c.loadout ? 'sel' : ''}" data-l="${i}">${l.name}</button>`).join('')}</div>
-      <div class="ldesc">${Object.entries(wl).map(([w, n]) => `${n}× ${w} <span style="color:#6f8899">(${WEAPONS[w].type.toUpperCase()}, ${Math.round(WEAPONS[w].range / 1000)} km)</span>`).join(' &nbsp;•&nbsp; ')}${gun ? ' &nbsp;•&nbsp; ' + gun.name + ' ×' + gun.ammo : ''} &nbsp;•&nbsp; ${d.cms} CM</div>`;
-    el('acInfo').querySelectorAll('[data-l]').forEach((b) => (b.onclick = () => { AUDIO.click(); c.loadout = +b.dataset.l; this.buildAircraft(); G.setPreview(c.ac); }));
+      <div class="loads">${d.loadouts.map((l, i) => `<button class="sbtn ${ld.name === l.name ? 'sel' : ''}" data-l="${i}">${l.name}</button>`).join('')}</div>
+      <div class="ldesc">${Object.entries(wl).map(([w, n]) => `${n}× ${WEAPONS[w].name} <span style="color:#6f8899">(${WEAPONS[w].type === 'tank' ? Math.round(WEAPONS[w].fuel) + ' kg fuel' : WEAPONS[w].type.toUpperCase() + ', ' + Math.round(WEAPONS[w].range / 1000) + ' km'})</span>`).join(' &nbsp;•&nbsp; ')}${gun ? ' &nbsp;•&nbsp; ' + gun.name + ' ×' + gun.ammo : ''} &nbsp;•&nbsp; ${d.cms} CM</div>`;
+    el('acInfo').querySelectorAll('[data-l]').forEach((b) => (b.onclick = () => { AUDIO.click(); c.loadout = +b.dataset.l; c.loads = c.loads || {}; c.loads[c.ac] = presetLoadout(d, c.loadout); this.buildAircraft(); G.setPreview(c.ac); }));
   }
   buildModes() {
-    const G = this.game, c = G.cfg, box = el('modeCards'); box.innerHTML = '';
-    for (const id of ['bvr', 'intercept', 'dogfight']) {
-      const m = MODES[id];
-      const card = document.createElement('div'); card.className = 'bigcard' + (c.mode === id ? ' sel' : '');
-      const cv = document.createElement('canvas'); cv.width = 360; cv.height = 190; m.art(cv.getContext('2d'), 360, 190);
-      card.appendChild(cv);
-      card.insertAdjacentHTML('beforeend', `<h3>${m.name}</h3><p>${m.desc}</p><ul>${m.feat.map((f) => `<li>${f}</li>`).join('')}</ul>`);
-      card.onclick = () => { AUDIO.click(); c.mode = id; this.buildModes(); };
-      box.appendChild(card);
+    const G = this.game, c = G.cfg, list = el('mList'); list.innerHTML = '';
+    if (!MODES[c.mode]) c.mode = 'bvr';
+    for (const id of MISSION_ORDER) {
+      const m = MODES[id], it = document.createElement('div'); it.className = 'mitem' + (c.mode === id ? ' sel' : '');
+      const cv = document.createElement('canvas'); cv.width = 360; cv.height = 190; m.art(cv.getContext('2d'), 360, 190); it.appendChild(cv);
+      it.insertAdjacentHTML('beforeend', `<div><b>${m.name}</b><span>${m.brief}</span></div>`);
+      it.onclick = () => { AUDIO.click(); c.mode = id; this.buildModes(); }; it.onmouseenter = () => AUDIO.hover();
+      list.appendChild(it);
     }
-    const grp = (lbl, key, opts) => `<div class="grp"><span class="lbl">${lbl}</span>${opts.map(([v, t]) => `<button class="sbtn ${c[key] === v ? 'sel' : ''}" data-k="${key}" data-v="${v}">${t}</button>`).join('')}</div>`;
-    el('modeOpts').innerHTML = grp('Difficulty', 'difficulty', [[0, 'Rookie'], [1, 'Veteran'], [2, 'Ace']]) + grp('Team size', 'size', [[2, '2v2'], [4, '4v4'], [6, '6v6']]) + grp('Respawn', 'respawn', [[true, 'On'], [false, 'Off']]) + grp('Time', 'time', [[8, '8 min'], [15, '15 min'], [25, '25 min']]);
-    el('modeOpts').querySelectorAll('[data-k]').forEach((b) => (b.onclick = () => { AUDIO.click(); const v = b.dataset.v; c[b.dataset.k] = v === 'true' ? true : v === 'false' ? false : +v; this.buildModes(); }));
+    const m = MODES[c.mode], B = el('mBrief');
+    const grp = (lbl, key, opts, note) => `<span class="lbl">${lbl}</span><span class="ctl">${opts.map(([v, t]) => `<button class="sbtn ${c[key] === v ? 'sel' : ''}" data-k="${key}" data-v="${v}">${t}</button>`).join('')}${note ? `<span class="note" style="margin:0 0 0 8px">${note}</span>` : ''}</span>`;
+    B.innerHTML = `<div class="top"><canvas class="art" width="360" height="190"></canvas><div><h3>${m.name}</h3><p>${m.desc}</p><ul>${m.feat.map((f) => `<li>${f}</li>`).join('')}</ul></div></div>
+      <div class="advice"><b>LOADOUT ADVICE</b> — ${m.rec}</div>
+      <div class="sec">Theatre</div><div class="maps" id="mMaps"></div>
+      <div class="sec">Options</div><div class="optgrid">${grp('Difficulty', 'difficulty', [[0, 'Rookie'], [1, 'Veteran'], [2, 'Ace']], c.mode === 'duel' ? 'Duel is always Ace' : c.mode === 'survival' ? 'Survival escalates on its own' : '')}${grp('Team size', 'size', [[2, '2v2'], [4, '4v4'], [6, '6v6']], c.mode === 'duel' || c.mode === 'survival' ? 'Not used in this mission' : '')}${grp('Respawn', 'respawn', [[true, 'On'], [false, 'Off']], c.mode === 'duel' ? 'Always on' : c.mode === 'survival' ? 'One life' : '')}${grp('Time', 'time', [[8, '8 min'], [15, '15 min'], [25, '25 min']])}</div>`;
+    m.art(B.querySelector('canvas').getContext('2d'), 360, 190);
+    const mm = el('mMaps');
+    for (const id of ['desert', 'mountains']) {
+      const md = MAPS[id], d = document.createElement('div'); d.className = 'mapc' + (c.map === id ? ' sel' : '');
+      const cv = document.createElement('canvas'); cv.width = 256; cv.height = 110; const t = World.cache[id];
+      if (t) { const tc = document.createElement('canvas'); tc.width = tc.height = 256; t.thumbnail(tc); cv.getContext('2d').drawImage(tc, 0, 73, 256, 110, 0, 0, 256, 110); }
+      d.appendChild(cv); d.insertAdjacentHTML('beforeend', `<div>${md.name}</div>`);
+      d.onclick = () => { AUDIO.click(); c.map = id; this.buildModes(); }; mm.appendChild(d);
+    }
+    B.querySelectorAll('[data-k]').forEach((b) => (b.onclick = () => { AUDIO.click(); const v = b.dataset.v; c[b.dataset.k] = v === 'true' ? true : v === 'false' ? false : +v; this.buildModes(); }));
+  }
+  // ---------- loadout / hangar ----------
+  loState() {
+    const G = this.game, c = G.cfg, def = AIRCRAFT[c.ac]; c.loads = c.loads || {};
+    if (!c.loads[c.ac]) c.loads[c.ac] = G.playerLoadout();
+    return { G, c, def, lo: c.loads[c.ac] };
+  }
+  stationInfo() {
+    const G = this.game, p = G.preview, def = AIRCRAFT[G.cfg.ac]; if (!p) return [];
+    const hard = p.model.hard, list = hard.map((h, k) => ({ k, h, sd: def.stations[k] })).filter((o) => o.sd);
+    const order = list.slice().sort((a, b) => a.h.pos.x - b.h.pos.x || a.h.pos.z - b.h.pos.z);
+    order.forEach((o, i) => (o.num = i + 1));
+    for (const o of list) o.mirror = list.find((q) => q !== o && Math.abs(q.h.pos.x + o.h.pos.x) < 0.05 && Math.abs(q.h.pos.z - o.h.pos.z) < 0.05 && Math.abs(q.h.pos.y - o.h.pos.y) < 0.05 && q.sd[0] === o.sd[0]);
+    return order;
+  }
+  setStore(o, wid) {
+    const { lo } = this.loState();
+    const apply = (q) => { if (!q) return; if (wid) lo.st[q.k] = wid; else delete lo.st[q.k]; };
+    apply(o); if (this.mirror && o.mirror) apply(o.mirror);
+    lo.name = 'Custom'; this.refreshLoadout();
+  }
+  refreshLoadout() { const { G, c } = this.loState(); G.setPreview(c.ac); Settings.saveCfg(c); this.buildLoadout(true); }
+  buildLoadout(keepPreview) {
+    const { G, c, def, lo } = this.loState(); if (this.mirror === undefined) this.mirror = true;
+    if (!keepPreview) G.setPreview(c.ac);
+    const M = MODES[c.mode] || MODES.bvr;
+    el('loStep').textContent = 'Step 2 of 2 — ' + M.name + ' • ' + MAPS[c.map].name;
+    el('loAdvice').innerHTML = `<b>${M.name.toUpperCase()}</b> — ${M.rec}`;
+    // aircraft strip
+    const strip = el('loAc'); strip.innerHTML = '';
+    for (const id of [...BLUE_ROSTER, ...RED_ROSTER]) {
+      const d = AIRCRAFT[id], b = document.createElement('div'); b.className = `acs ${d.team}` + (id === c.ac ? ' sel' : '');
+      b.innerHTML = `<img src="${G.thumb(id)}" alt=""><div>${d.name.split(' ')[0]}</div>`; b.title = d.name;
+      b.onclick = () => { AUDIO.click(); c.ac = id; this.loSel = null; this.buildLoadout(); }; b.onmouseenter = () => AUDIO.hover(); strip.appendChild(b);
+    }
+    // stations
+    const info = this.stationInfo(); this.info = info;
+    if (this.loSel === null || !info.find((o) => o.k === this.loSel)) this.loSel = info.length ? info[0].k : null;
+    const sel = info.find((o) => o.k === this.loSel);
+    const side = (h) => (h.pos.x > 0.05 ? 'R ' : h.pos.x < -0.05 ? 'L ' : '');
+    const wn = (id) => (id ? WEAPONS[id].name : 'Empty');
+    const tag = (w) => `<span class="tag ${w.type}">${{ ir: 'IR', sarh: 'SARH', arh: 'ARH', tank: 'TANK', gunpod: 'GUN' }[w.type]}</span>`;
+    const desc = (w) => w.type === 'tank' ? `${w.fuel} kg fuel • ${w.mass} kg empty • drag & RCS penalty` : w.type === 'gunpod' ? `${WEAPONS[w.gun].name} • ${WEAPONS[w.gun].ammo} rds • replaces internal gun` : `${Math.round(w.range / 1000)} km • ${w.maxG}G • ${w.type === 'ir' ? (w.aspect === 'all' ? 'all-aspect' : 'rear-aspect') + ', ' + w.gimbal + '° seeker' : w.type === 'arh' ? 'active at ' + Math.round(w.active / 1000) + ' km, fire & forget' : 'needs radar lock to impact'}`;
+    let h = `<h4>Presets</h4><div class="presets">${def.loadouts.map((l, i) => `<button class="sbtn ${lo.name === l.name ? 'sel' : ''}" data-p="${i}">${l.name}</button>`).join('')}<button class="sbtn" data-p="clear">Clear</button></div>`;
+    h += `<h4>Internal fuel</h4><div class="frow"><input type="range" id="loFuel" min="25" max="100" step="5" value="${Math.round((lo.fuel ?? 1) * 100)}"><b id="loFuelV">${Math.round((lo.fuel ?? 1) * 100)}%</b></div>`;
+    h += `<h4 style="display:flex;justify-content:space-between">Stations <label style="letter-spacing:.1em;cursor:pointer"><input type="checkbox" id="loMirror" ${this.mirror ? 'checked' : ''}> mirror pairs</label></h4>`;
+    for (const o of info) {
+      const w = lo.st[o.k];
+      h += `<div class="stn ${o.k === this.loSel ? 'sel' : ''} ${w ? 'full' : ''}" data-s="${o.k}"><span class="n">${o.num}</span><span class="l">${side(o.h)}${o.sd[0]}${o.sd[2] ? ' ▣' : ''}</span><span class="w ${w ? '' : 'e'}">${wn(w)}</span></div>`;
+      if (o.k === this.loSel) {
+        h += `<div class="pick">${['', ...o.sd[1]].map((id) => { const ww = WEAPONS[id]; return `<div class="opt ${(lo.st[o.k] || '') === id ? 'sel' : ''}" data-w="${id}"><span>${ww ? ww.name : 'Empty'}</span><span>${ww ? tag(ww) + ' ' + ww.mass + ' kg' : ''}</span>${ww ? `<small>${desc(ww)}</small>` : ''}</div>`; }).join('')}</div>`;
+      }
+    }
+    el('loLeft').innerHTML = h;
+    el('loLeft').querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => { AUDIO.click(); const v = b.dataset.p; c.loads[c.ac] = v === 'clear' ? { name: 'Custom', st: {}, fuel: lo.fuel ?? 1 } : { ...presetLoadout(def, +v), fuel: lo.fuel ?? 1 }; if (v !== 'clear') c.loadout = +v; this.refreshLoadout(); }));
+    el('loLeft').querySelectorAll('[data-s]').forEach((b) => (b.onclick = () => { AUDIO.click(); this.loSel = +b.dataset.s; this.buildLoadout(true); }));
+    el('loLeft').querySelectorAll('[data-w]').forEach((b) => (b.onclick = () => { AUDIO.click(); this.setStore(sel, b.dataset.w); }));
+    el('loMirror').onchange = (e) => { this.mirror = e.target.checked; };
+    const fu = el('loFuel'); fu.oninput = () => { lo.fuel = +fu.value / 100; el('loFuelV').textContent = fu.value + '%'; this.buildStats(); }; fu.onchange = () => Settings.saveCfg(c);
+    // markers
+    const mk = el('loMarks'); mk.innerHTML = ''; this.marks = [];
+    for (const o of info) {
+      const d = document.createElement('div'); d.className = 'mk' + (lo.st[o.k] ? ' full' : '') + (o.k === this.loSel ? ' sel' : ''); d.textContent = o.num;
+      d.title = `${side(o.h)}${o.sd[0]}: ${wn(lo.st[o.k])}`;
+      d.onclick = (e) => { e.stopPropagation(); AUDIO.click(); this.loSel = o.k; this.buildLoadout(true); };
+      mk.appendChild(d); this.marks.push({ el: d, hp: o.h });
+    }
+    this.buildStats();
+    if (!this.dragBound) {
+      this.dragBound = true; const scr = el('loadoutScreen'); let drag = null;
+      scr.addEventListener('pointerdown', (e) => { if (e.target === scr || e.target === el('loMarks')) { drag = e.clientX; G.loIdle = 0; } });
+      addEventListener('pointermove', (e) => { if (drag !== null) { G.loYaw = (G.loYaw || 0) + (e.clientX - drag) * 0.008; drag = e.clientX; G.loIdle = 0; } });
+      addEventListener('pointerup', () => { drag = null; });
+    }
+  }
+  buildStats() {
+    const { G, c, def, lo } = this.loState(), S = loadoutStats(def, lo, lo.fuel ?? 1), met = G.settings.units === 'metric';
+    const kg = (v) => (met ? Math.round(v).toLocaleString() + ' kg' : Math.round(v * 2.20462).toLocaleString() + ' lb');
+    const clean = loadoutStats(def, { st: {} }, lo.fuel ?? 1);
+    const bar = (f, warn) => `<div class="sbar"><i class="${warn ? 'w' : ''}" style="width:${clamp(f, 0.02, 1) * 100}%"></i></div>`;
+    const row = (k, v, cls = '') => `<div class="sr"><span>${k}</span><b class="${cls}">${v}</b></div>`;
+    const tot = S.fuelInt + S.fuelExt, gun = S.gun;
+    let h = `<h4>${def.name}</h4>`;
+    h += row('Gross weight', kg(S.mass)) + bar(S.mass / (def.fm.mass * 1.6), S.mass > def.fm.mass * 1.25);
+    h += row('Stores weight', kg(S.stores));
+    h += row('Thrust / weight', S.tw.toFixed(2), S.tw >= 1 ? 'good' : S.tw < 0.8 ? 'warn' : '') + bar(S.tw / 1.6, S.tw < 0.8);
+    h += row('Wing loading', Math.round(met ? S.wl : S.wl * 0.2048) + (met ? ' kg/m²' : ' lb/ft²')) + bar(S.wl / 900, S.wl > clean.wl * 1.15);
+    h += row('G limit', S.gLim.toFixed(1) + ' G', S.tanks ? 'warn' : '');
+    h += `<h4 style="margin-top:14px">Fuel</h4>`;
+    h += row('Internal', kg(S.fuelInt)) + row('External', S.fuelExt ? kg(S.fuelExt) + ` (${S.tanks} tank${S.tanks > 1 ? 's' : ''})` : '—') + bar(tot / (def.fuel * 1.8));
+    const mins = (v) => (isFinite(v) ? '~' + Math.round(v) + ' min' : 'unlimited');
+    h += row('Full AB at 9 km', mins(S.abMin), S.abMin < 10 ? 'warn' : '') + row('Cruise at 9 km', mins(S.cruiseMin));
+    h += `<h4 style="margin-top:14px">Signature &amp; drag</h4>`;
+    const rf = clamp((Math.log10(S.rcs) + 2) / 3, 0, 1);
+    h += row('Radar cross-section', S.rcs < 1 ? S.rcs.toFixed(2) + ' m²' : S.rcs.toFixed(1) + ' m²', S.rcs > def.radar.rcs * 1.5 ? 'warn' : '') + bar(rf, S.rcs > def.radar.rcs * 1.5);
+    h += row('Detected by a typical radar at', '~' + Math.round(S.detect / 1000) + ' km');
+    h += row('Drag increase', '+' + Math.round(S.dragPct) + '%', S.dragPct > 25 ? 'warn' : '') + bar(S.dragPct / 80, S.dragPct > 25);
+    h += `<h4 style="margin-top:14px">Weapons</h4>`;
+    h += row('[1] IR missiles', S.msl[1]) + row('[2] Medium-range', S.msl[2]) + row('[3] Long-range', S.msl[3]) + row('Gun', gun ? `${gun.name} • ${gun.ammo} rds` : '—') + row('Countermeasures', def.cms + ' flares / chaff');
+    el('loRight').innerHTML = h;
+  }
+  placeMarks() {
+    const G = this.game, p = G.preview; if (!p || !this.marks || this.cur !== 'loadout') return;
+    p.model.root.updateMatrixWorld(true); const v = _v1, W = innerWidth, H = innerHeight;
+    for (const m of this.marks) { v.copy(m.hp.pos); p.model.root.localToWorld(v); v.project(G.menuCam); m.el.style.transform = `translate(${((v.x * 0.5 + 0.5) * W).toFixed(1)}px,${((-v.y * 0.5 + 0.5) * H).toFixed(1)}px)`; }
   }
   buildMaps() {
     const G = this.game, c = G.cfg, box = el('mapCards'); box.innerHTML = '';
@@ -4957,6 +5298,7 @@ class UI {
       h += slider('Master volume', 'master', 0, 1, 0.05) + slider('Engine volume', 'engine', 0, 1, 0.05) + slider('Effects volume', 'sfx', 0, 1, 0.05) + slider('Warnings / RWR volume', 'warn', 0, 1, 0.05);
     } else {
       h += choice('Units', 'units', [['imperial', 'Knots / Feet'], ['metric', 'km/h / Metres']]);
+      h += choice('Fuel consumption', 'fuelUse', [['real', 'Realistic'], ['normal', 'Reduced'], ['off', 'Unlimited']]);
       h += choice('HUD colour', 'hudColor', [['#7dffa1', 'Green'], ['#ffb050', 'Amber'], ['#7fd4ff', 'Cyan'], ['#ffffff', 'White']]);
       h += `<div class="srow"><span>Callsign</span><span class="ctl"><input id="csIn" maxlength="10" value="${s.callsign}" style="background:#0b1822;border:1px solid var(--line);color:#fff;padding:6px 10px;font:inherit;width:160px"></span></div>`;
     }
@@ -4970,7 +5312,7 @@ class UI {
   buildHelp() {
     const k = this.game.settings.keys;
     const rows = [['Pitch', keyName(k.pitchDown) + ' / ' + keyName(k.pitchUp)], ['Roll', keyName(k.rollLeft) + ' / ' + keyName(k.rollRight)], ['Yaw', keyName(k.yawLeft) + ' / ' + keyName(k.yawRight)], ['Throttle', keyName(k.thrUp) + ' / ' + keyName(k.thrDown)],
-      ['Cannon', keyName(k.gun)], ['Missile', 'LMB / ' + keyName(k.missile)], ['Weapon select', '1 / 2 / 3'], ['Lock / cycle target', keyName(k.lock)], ['Countermeasures', keyName(k.cm)], ['Camera', keyName(k.camera) + ' • RMB look'],
+      ['Cannon', keyName(k.gun)], ['Missile', 'LMB / ' + keyName(k.missile)], ['Weapon select', '1 / 2 / 3'], ['Lock / cycle target', keyName(k.lock)], ['Countermeasures', keyName(k.cm)], ['Jettison tanks', keyName(k.jettison)], ['Camera', keyName(k.camera) + ' • RMB look'],
       ['Gear / Flaps / Brake', keyName(k.gear) + ' / ' + keyName(k.flaps) + ' / ' + keyName(k.brake)], ['Radar range / power', keyName(k.radarRange) + ' / ' + keyName(k.radarPower)], ['Wing sweep (F-14)', keyName(k.sweep)]];
     el('helpGrid').innerHTML = rows.map(([a, b]) => `<span>${a}</span><b>${b}</b>`).join('');
   }
@@ -4983,9 +5325,10 @@ class UI {
       <div style="text-align:center;color:#9fb6c4;letter-spacing:.2em;margin-bottom:14px">${r.sub}</div>
       <table class="res"><tr><th>Pilot</th><th>Aircraft</th><th>Kills</th><th>Assists</th><th>Deaths</th><th>Score</th></tr>${rows}</table>
       <table class="res"><tr><th>Your sortie</th><th>Rounds fired</th><th>Gun accuracy</th><th>Missiles fired</th><th>Missile hits</th><th>Damage dealt</th><th>Flight time</th></tr>
-      <tr class="me"><td>${G.settings.callsign}</td><td>${p.shots}</td><td>${acc}%</td><td>${p.missiles}</td><td>${p.mhits}</td><td>${Math.round(p.dmg)}</td><td>${Math.floor(G.matchTime / 60)}:${pad(G.matchTime % 60, 2)}</td></tr></table>
+      <tr class="me"><td>${G.settings.callsign}</td><td>${p.shots}</td><td>${acc}%</td><td>${p.missiles}</td><td>${p.mhits}</td><td>${Math.round(p.dmg)}</td><td>${Math.floor(G.matchTime / 60)}:${pad(Math.floor(G.matchTime % 60), 2)}</td></tr></table>
       ${r.extra || ''}
-      <div style="display:flex;gap:12px;justify-content:center"><button class="sbtn" id="rAgain">Fly again</button><button class="sbtn" id="rMenu">Main menu</button></div>`;
+      <div style="display:flex;gap:12px;justify-content:center"><button class="sbtn" id="rAgain">Fly again</button><button class="sbtn" id="rLo">Change loadout</button><button class="sbtn" id="rMenu">Main menu</button></div>`;
+    el('rLo').onclick = () => { AUDIO.click(); G.quitToMenu(); this.show('loadout'); };
     el('rAgain').onclick = () => { AUDIO.click(); G.startMatch(); };
     el('rMenu').onclick = () => { AUDIO.click(); G.quitToMenu(); };
     this.show('results');
@@ -5012,6 +5355,24 @@ function modeArt(kind) {
       g.strokeStyle = '#ffd040'; g.beginPath(); g.arc(180, 100, 26, 0, 7); g.stroke(); g.fillStyle = '#ffd040'; g.fillRect(170, 96, 20, 8);
       for (const a of [0.4, 2.3, 4.1]) { const x = 180 + Math.cos(a) * 150, y = 100 + Math.sin(a) * 80; jet(x, y, a + Math.PI, '#ff6a5a'); g.strokeStyle = 'rgba(255,106,90,.5)'; g.setLineDash([3, 5]); g.beginPath(); g.moveTo(x, y); g.lineTo(180, 100); g.stroke(); g.setLineDash([]); }
       jet(140, 120, -0.6, '#5aa8ff'); jet(220, 70, 2.6, '#5aa8ff');
+    } else if (kind === 'escort') {
+      g.strokeStyle = '#ffd040'; g.lineWidth = 2; g.beginPath(); g.moveTo(300, 60); g.lineTo(320, 80); g.moveTo(320, 60); g.lineTo(300, 80); g.stroke(); g.lineWidth = 1;
+      g.strokeStyle = 'rgba(255,208,64,.5)'; g.setLineDash([5, 5]); g.beginPath(); g.moveTo(40, 150); g.lineTo(305, 72); g.stroke(); g.setLineDash([]);
+      for (let i = 0; i < 3; i++) jet(110 + i * 26, 128 - i * 8 + (i % 2) * 12, -0.29, '#ffd040');
+      jet(150, 100, -0.29, '#5aa8ff'); jet(170, 150, -0.29, '#5aa8ff'); jet(270, 40, 2.4, '#ff6a5a'); jet(330, 130, 3.4, '#ff6a5a');
+    } else if (kind === 'awacs') {
+      g.strokeStyle = 'rgba(127,212,255,.6)'; g.beginPath(); g.ellipse(110, 100, 60, 28, 0, 0, 7); g.stroke();
+      g.strokeStyle = 'rgba(127,212,255,.18)'; for (const r of [70, 110, 150]) { g.beginPath(); g.arc(110, 100, r, -0.9, 0.9); g.stroke(); }
+      g.fillStyle = '#ffd040'; g.beginPath(); g.ellipse(170, 100, 9, 4, 0, 0, 7); g.fill(); jet(170, 100, 1.57, '#ffd040');
+      jet(205, 80, 0, '#5aa8ff'); jet(205, 125, 0, '#5aa8ff'); for (let i = 0; i < 4; i++) jet(310 + (i % 2) * 18, 50 + i * 30, Math.PI, '#ff6a5a');
+    } else if (kind === 'duel') {
+      g.strokeStyle = 'rgba(255,255,255,.3)'; g.beginPath(); g.arc(180, 95, 62, 0, 7); g.stroke();
+      jet(180, 33, 0, '#5aa8ff'); jet(180, 157, Math.PI, '#ff6a5a');
+      g.fillStyle = '#ffd27a'; g.font = 'bold 26px sans-serif'; g.textAlign = 'center'; g.fillText('1 v 1', 180, 104); g.textAlign = 'left';
+    } else if (kind === 'survival') {
+      jet(180, 100, -1.57, '#5aa8ff');
+      for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, r = 70 + (i % 3) * 18; jet(180 + Math.cos(a) * r * 1.6, 100 + Math.sin(a) * r * 0.75, a + Math.PI, `rgba(255,106,90,${0.35 + (i % 3) * 0.3})`); }
+      g.fillStyle = '#ff9a8f'; g.font = 'bold 12px monospace'; g.fillText('WAVE ∞', 150, 180);
     } else {
       g.strokeStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(180, 95, 90, 55, 0.3, 0, 7); g.stroke();
       jet(270, 95, 1.6, '#5aa8ff'); jet(92, 98, -1.5, '#ff6a5a');
@@ -5022,7 +5383,7 @@ function modeArt(kind) {
 
 const MODES = {
   bvr: {
-    name: 'BVR Engagement', art: modeArt('bvr'), awacs: true,
+    name: 'BVR Engagement', art: modeArt('bvr'), awacs: true, rec: 'Fill every radar-missile station. Low RCS lets you shoot first, so stealth fighters should keep stores internal.',
     desc: 'Two flights start 80 km apart at high altitude. Detect, identify and engage beyond visual range with radar-guided missiles before the merge.',
     feat: ['Large battle area, high altitude start', 'Radar detection, datalink & AWACS picture', 'Long-range ARH/SARH missiles, notching & chaff', 'First team to the kill limit wins'],
     brief: 'Destroy the enemy flight. Radar contacts are shared by datalink.',
@@ -5037,7 +5398,7 @@ const MODES = {
     check(G) { return G.standardCheck(); },
   },
   dogfight: {
-    name: 'Dogfight', art: modeArt('dogfight'), awacs: false,
+    name: 'Dogfight', art: modeArt('dogfight'), awacs: false, close: true, rec: 'Light and agile: IR missiles and gun. Drop tanks only add weight, drag and a G limit here.',
     desc: 'A close-in furball in a compact arena. Flights merge within seconds — guns and short-range heat seekers decide the fight.',
     feat: ['Small arena, medium altitude start', 'Guns + IR missiles emphasis', 'High-G turning fights & energy management', 'Leaving the arena is fatal'],
     brief: 'Win the furball. Stay inside the arena.',
@@ -5056,7 +5417,8 @@ const MODES = {
     check(G) { return G.standardCheck(); },
   },
   intercept: {
-    name: 'Intercept', art: modeArt('intercept'), awacs: true,
+    name: 'Intercept', art: modeArt('intercept'), awacs: true, noAIRespawn: true, rec: 'Long-range radar missiles and plenty of shots. Fuel is rarely a concern near your own base.',
+    extra(G) { return `MISSION SCORE <b style="color:#ffd27a">${this.score(G)}</b> &nbsp; • &nbsp; Raiders destroyed ${G.raidKills} &nbsp; • &nbsp; Leaked ${G.leaks} &nbsp; • &nbsp; VIP ${G.vipStatus === 'landed' ? 'SAFE' : 'LOST'}`; },
     desc: 'Defend your airbase against waves of raiders arriving from random directions while protecting a VIP transport inbound to base. Score is time-based.',
     feat: ['5 waves of raiders with fighter escort', 'Protect the airbase and the VIP transport', 'Raiders reaching the base damage it', 'Faster clears score higher'],
     brief: 'Intercept all raiders. Protect the airbase and the VIP transport.',
@@ -5145,7 +5507,185 @@ const MODES = {
       return null;
     },
   },
+
+  escort: {
+    name: 'Strike Escort', art: modeArt('escort'), awacs: true, noAIRespawn: true,
+    desc: 'Escort a strike package deep into enemy airspace to hit the enemy airfield. Enemy CAP and scrambling interceptors will go straight for the strikers.',
+    feat: ['70 km ingress to the target', 'Protect the strikers until weapons release', 'Enemy interceptors scramble as you approach', 'Fuel matters — consider drop tanks'],
+    brief: 'Escort the strike package to the enemy airfield. Strikers must survive to release.',
+    rec: 'Long transit: drop tanks recommended (jettison with [J] before the fight). Medium-range missiles to break up the intercept.',
+    area: { r: 72000 },
+    setup(G) {
+      const pt = G.player.team, ot = other(pt), T = G.world.terrain;
+      const eb = T.bases.find((b) => b.team === ot) || { x: 0, z: pt === 'blue' ? -35000 : 35000, y: 0 };
+      const fb = T.bases.find((b) => b.team === pt) || { x: 0, z: -eb.z, y: 0 };
+      G.target = new V3(eb.x, eb.y, eb.z); const dir = new V3(fb.x - eb.x, 0, fb.z - eb.z).normalize();
+      G.ingress = G.target.clone().addScaledVector(dir, 64000); G.ingress.x = clamp(G.ingress.x, -44000, 44000); G.ingress.z = clamp(G.ingress.z, -44000, 44000);
+      G.center = G.ingress.clone().lerp(G.target, 0.5); G.objectives = [{ pos: G.target, name: 'TARGET' }];
+      G.hdg = Math.atan2(G.target.x - G.ingress.x, -(G.target.z - G.ingress.z));
+      G.hits = 0; G.strikers = []; G.scramble = 0; G.killLimit = 0;
+      const ns = G.cfg.size <= 2 ? 2 : 4, types = pt === 'blue' ? ['f4', 'f15'] : ['mig29', 'mig21'];
+      const fw = new V3(Math.sin(G.hdg), 0, -Math.cos(G.hdg)), rt = new V3(Math.cos(G.hdg), 0, Math.sin(G.hdg));
+      for (let i = 0; i < ns; i++) {
+        const p = G.ingress.clone().addScaledVector(rt, (i - (ns - 1) / 2) * 700).addScaledVector(fw, -(i % 2) * 400); p.y = Math.max(T.height(p.x, p.z) + 1800, 4500);
+        const a = G.addAI(pt, types[i % 2], { pos: p, heading: G.hdg, speed: 230 }, { noRespawn: true, callsign: (pt === 'blue' ? 'Hammer ' : 'Molot ') + (i + 1) });
+        a.raid = G.target.clone(); a.striker = true; a.isObjective = true; a.hp = a.maxHp = a.def.fm.hp * 1.8; G.strikers.push(a);
+      }
+      for (let i = 0; i < G.cfg.size; i++) {
+        const sp = this.spawnPoint(G, pt, i, G.cfg.size);
+        if (i === 0) { G.player.spawn(sp.pos, sp.heading, sp.speed); continue; }
+        G.addAI(pt, pick(roster(pt)), sp, { patrol: G.ingress.clone().setY(7000) }).escort = true;
+      }
+      const ncap = Math.max(1, Math.round(G.cfg.size / 2));
+      G.capTypes = ot === 'red' ? ['su57', 'mig29', 'mig21'] : ['f15', 'f4', 'f14'];
+      for (let i = 0; i < ncap; i++) G.addAI(ot, pick(G.capTypes), { pos: G.target.clone().addScaledVector(fw, 4000).addScaledVector(rt, (i - (ncap - 1) / 2) * 2500).setY(7500), heading: G.hdg + Math.PI, speed: 220 }, { noRespawn: true, patrol: G.target.clone().addScaledVector(fw, -8000).setY(7500) });
+    },
+    spawnPoint(G, team, i, n) {
+      const c = G.strikers && G.strikers.find((s) => s.alive) || null, base = c ? c.pos : G.ingress;
+      const fw = new V3(Math.sin(G.hdg), 0, -Math.cos(G.hdg)), rt = new V3(Math.cos(G.hdg), 0, Math.sin(G.hdg));
+      const p = base.clone().addScaledVector(fw, c ? -2500 : 1500).addScaledVector(rt, (i - (n - 1) / 2) * 1200); p.y = Math.max(7000, G.world.terrain.height(p.x, p.z) + 3000);
+      return { pos: p, heading: G.hdg, speed: 250 };
+    },
+    patrol(G) { return G.target.clone().setY(7500); },
+    update(G, dt) {
+      const live = G.strikers.filter((s) => s.alive && !s.done);
+      // escorts follow the package
+      G.escT = (G.escT || 0) - dt;
+      if (G.escT <= 0 && live.length) { G.escT = 2; const c = new V3(); for (const s of live) c.add(s.pos); c.divideScalar(live.length); const fw = new V3(Math.sin(G.hdg), 0, -Math.cos(G.hdg));
+        for (const a of G.aircraft) if (a.escort && a.ai) a.ai.patrol = c.clone().addScaledVector(fw, 6000).setY(Math.max(c.y + 2000, 7000)); }
+      // scramble waves from the target airfield
+      const near = live.reduce((m, s) => Math.min(m, Math.hypot(s.pos.x - G.target.x, s.pos.z - G.target.z)), 1e9);
+      if ((G.scramble === 0 && (G.matchTime > 70 || near < 40000)) || (G.scramble === 1 && near < 22000)) {
+        G.scramble++; const ot = other(G.player.team), n = 2 + (G.cfg.size > 4 ? 1 : 0);
+        for (let i = 0; i < n; i++) { const p = G.target.clone().add(new V3(rand(-1500, 1500), 0, rand(-1500, 1500))); p.y = G.target.y + 1500 + i * 150;
+          G.addAI(ot, pick(G.capTypes), { pos: p, heading: G.hdg + Math.PI + rand(-0.4, 0.4), speed: 200 }, { noRespawn: true, patrol: G.target.clone().setY(6000) }); }
+        G.hud.message(`ENEMY INTERCEPTORS SCRAMBLING (${n})`, '#ffd070', 4, true); AUDIO.tone(880, 0.15, 0.15, 'square');
+      }
+      for (const s of live) {
+        if (Math.hypot(s.pos.x - G.target.x, s.pos.z - G.target.z) < 3200) {
+          s.done = true; G.hits++; s.raid = G.ingress.clone(); s.exitT = 70; s.isObjective = false;
+          for (let k = 0; k < 4; k++) setTimeout(() => { if (G.fx && G.world) { const q = G.target.clone().add(new V3(rand(-700, 700), 10, rand(-700, 700))); G.fx.explosion(q, 3); G.fx.groundImpact(q, true); } }, 1400 + k * 260);
+          G.hud.message(`${s.callsign.toUpperCase()}: WEAPONS RELEASED — TARGET HIT (${G.hits})`, '#8fe08a', 4, true); G.player.stats.score += 100;
+        }
+      }
+      for (const a of G.aircraft) if (a.exitT !== undefined && a.alive) { a.exitT -= dt; if (a.exitT <= 0) { a.alive = false; a.remove(); } }
+    },
+    need(G) { return Math.ceil(G.strikers.length / 2); },
+    hud(G) {
+      const live = G.strikers.filter((s) => s.alive && !s.done), d = live.length ? Math.min(...live.map((s) => Math.hypot(s.pos.x - G.target.x, s.pos.z - G.target.z))) : 0;
+      return { left: 'HITS ' + G.hits + '/' + this.need(G), mid: G.clock(), right: 'STRIKERS ' + live.length, sub: live.length ? 'Package ' + G.units().dist(d) + ' from target' : 'Package egressing' };
+    },
+    score(G) { return Math.round(G.hits * 400 + G.teamKills[G.player.team] * 100 - G.strikers.filter((s) => !s.alive && !s.done).length * 200); },
+    extra(G) { return `MISSION SCORE <b style="color:#ffd27a">${this.score(G)}</b> &nbsp; • &nbsp; Target hits ${G.hits}/${G.strikers.length} &nbsp; • &nbsp; Strikers lost ${G.strikers.filter((s) => !s.alive && !s.done).length}`; },
+    check(G) {
+      const need = this.need(G), pending = G.strikers.filter((s) => s.alive && !s.done).length;
+      if (G.hits >= need && !pending) return { win: true, title: 'MISSION COMPLETE', sub: `Target destroyed — ${G.hits} of ${G.strikers.length} strikers released` };
+      if (G.hits + pending < need) return { win: false, title: 'MISSION FAILED', sub: 'Too many strikers were shot down' };
+      if (G.matchTime > G.cfg.time * 60) return { win: G.hits >= need, title: 'TIME UP', sub: `${G.hits} target hits` };
+      return null;
+    },
+  },
+  awacs: {
+    name: 'AWACS Defense', art: modeArt('awacs'), awacs: true, noAIRespawn: true,
+    desc: 'Your AWACS is the eyes of the whole force. Four waves of enemy fighters will try to break through and shoot it down. Hold the line.',
+    feat: ['Protect the orbiting AWACS', '4 waves of increasing size', 'Lose the AWACS and you lose its radar picture', 'Long-range missiles from enemy heavies'],
+    brief: 'Defend the AWACS. Destroy every wave before it reaches missile range.',
+    rec: 'Long-range missiles to kill shooters before they launch. Full internal fuel is usually enough.',
+    area: { r: 62000 },
+    setup(G) {
+      const pt = G.player.team, ot = other(pt), s = pt === 'blue' ? 1 : -1;
+      G.awacs = { [pt]: true, [ot]: false }; G.wave = 0; G.waveT = 20; G.killLimit = 0;
+      const c = new V3(0, 7000, s * 30000); G.center = new V3(0, 0, s * 12000);
+      const av = G.addAI(pt, 'transport', { pos: c.clone().add(new V3(-9000, 0, 0)), heading: Math.PI / 2, speed: 190 }, { noRespawn: true, callsign: pt === 'blue' ? 'Sentry' : 'Mainstay' });
+      av.isObjective = true; av.hp = av.maxHp = 400; av.ai.loop = true; av.ai.waypoints = [new V3(9000, 7000, c.z - s * 4000), new V3(9000, 7000, c.z + s * 4000), new V3(-9000, 7000, c.z + s * 4000), new V3(-9000, 7000, c.z - s * 4000)];
+      G.vip = av; G.objectives = null;
+      for (let i = 0; i < G.cfg.size; i++) { const sp = this.spawnPoint(G, pt, i, G.cfg.size); if (i === 0) G.player.spawn(sp.pos, sp.heading, sp.speed); else G.addAI(pt, pick(roster(pt)), sp); }
+    },
+    spawnPoint(G, team, i, n) { const s = team === 'blue' ? 1 : -1; return { pos: new V3((i - (n - 1) / 2) * 1500, 8500, s * 18000), heading: team === 'blue' ? 0 : Math.PI, speed: 250 }; },
+    patrol(G, team) { return new V3(rand(-8000, 8000), 8500, (team === 'blue' ? 1 : -1) * 8000); },
+    update(G, dt) {
+      const pt = G.player.team, ot = other(pt);
+      const alive = G.aircraft.filter((a) => a.team === ot && a.alive).length;
+      G.waveT -= dt;
+      if (G.wave < 4 && (G.waveT <= 0 || (!alive && G.wave > 0 && G.waveT < 100))) {
+        const n = 2 + G.wave + (G.cfg.size > 4 ? 1 : 0), ang = rand(-0.9, 0.9) + (pt === 'blue' ? Math.PI : 0), s = pt === 'blue' ? -1 : 1;
+        for (let i = 0; i < n; i++) {
+          const p = new V3(Math.sin(ang) * 20000 + (i - n / 2) * 1500, 9500 + rand(-800, 800), s * 40000);
+          const a = G.addAI(ot, i % 2 ? pick(roster(ot)) : roster(ot)[randi(0, 1)], { pos: p, heading: pt === 'blue' ? 0 : Math.PI, speed: 260 }, { noRespawn: true, patrol: G.vip.pos.clone() });
+          if (i % 2 === 0 && G.vip.alive) a.ai.forceTarget = G.vip;
+        }
+        G.wave++; G.waveT = 120; G.hud.message(`WAVE ${G.wave}/4: ${n} BANDITS INBOUND`, '#ffd070', 5, true); AUDIO.tone(880, 0.15, 0.15, 'square'); AUDIO.tone(660, 0.2, 0.15, 'square', null, 0.18);
+      }
+      if (G.vip && !G.vip.alive) G.awacs[pt] = false;
+    },
+    hud(G) { const v = G.vip; return { left: 'AWACS ' + (v && v.alive ? Math.round(v.hp / v.maxHp * 100) + '%' : 'LOST'), mid: G.clock(), right: 'WAVE ' + G.wave + '/4', sub: 'Bandits remaining: ' + G.aircraft.filter((a) => a.team !== G.player.team && a.alive).length }; },
+    score(G) { return Math.round(G.teamKills[G.player.team] * 120 + (G.vip.alive ? 1000 : 0) + Math.max(0, 1200 - G.matchTime)); },
+    extra(G) { return `MISSION SCORE <b style="color:#ffd27a">${this.score(G)}</b> &nbsp; • &nbsp; Waves ${G.wave}/4 &nbsp; • &nbsp; AWACS ${G.vip.alive ? 'SAFE' : 'LOST'}`; },
+    check(G) {
+      if (!G.vip.alive) return { win: false, title: 'MISSION FAILED', sub: 'The AWACS was shot down' };
+      if (G.wave >= 4 && !G.aircraft.some((a) => a.team !== G.player.team && a.alive)) return { win: true, title: 'MISSION COMPLETE', sub: 'All four waves destroyed — AWACS safe' };
+      if (G.matchTime > G.cfg.time * 60) return { win: true, title: 'TIME UP', sub: 'The AWACS survived' };
+      if (!G.cfg.respawn && !G.aircraft.some((a) => a.team === G.player.team && a.alive && a.def.id !== 'transport')) return { win: false, title: 'MISSION FAILED', sub: 'All defenders lost' };
+      return null;
+    },
+  },
+  duel: {
+    name: 'Ace Duel', art: modeArt('duel'), awacs: false, respawn: true, close: true,
+    desc: 'One on one against an enemy ace. You start head-on at 8 km — first pilot to three kills wins. No wingmen, no excuses.',
+    feat: ['1v1 against Ace-level AI', 'Head-on merge at medium altitude', 'First to 3 kills', 'Team size and difficulty settings ignored'],
+    brief: 'Defeat the enemy ace. First to three kills.',
+    rec: 'Keep it light: IR missiles and gun, internal fuel 50–75% for a better turn.',
+    area: { r: 16000 },
+    setup(G) {
+      const pt = G.player.team, ot = other(pt); G.killLimit = 3; G.center = new V3();
+      const rival = { f22: 'su57', f15: 'mig29', f14: 'mig31', f4: 'mig21', su57: 'f22', mig31: 'f14', mig29: 'f15', mig21: 'f4' }[G.cfg.ac] || pick(roster(ot));
+      const sp = this.spawnPoint(G, pt); G.player.spawn(sp.pos, sp.heading, sp.speed);
+      const a = G.addAI(ot, rival, this.spawnPoint(G, ot, 0, 1), { difficulty: 2, callsign: ot === 'red' ? 'Ace Volk' : 'Ace Viper' }); a.spawnIdx = 0;
+    },
+    spawnPoint(G, team) { const s = team === 'blue' ? 1 : -1; const h = G.world.terrain.height(0, s * 4000); return { pos: new V3(rand(-300, 300), Math.max(5000, h + 2500), s * 4000), heading: team === 'blue' ? 0 : Math.PI, speed: 240 }; },
+    patrol() { return new V3(rand(-2000, 2000), 5000, rand(-2000, 2000)); },
+    hud(G) { const pt = G.player.team; return { left: 'YOU ' + G.teamKills[pt], mid: G.clock(), right: G.teamKills[other(pt)] + ' ACE', sub: 'First to 3 kills' }; },
+    check(G) { return G.standardCheck(); },
+  },
+  survival: {
+    name: 'Survival', art: modeArt('survival'), awacs: false, noAIRespawn: true, noPlayerRespawn: true,
+    desc: 'Endless waves of enemy fighters, each larger and better flown than the last. You are rearmed between waves. One life — how long can you last?',
+    feat: ['Endless, escalating waves', 'Rearm, refuel and partial repair between waves', 'One life, one wingman', 'Score by kills and waves survived'],
+    brief: 'Survive as many waves as you can. You will be rearmed between waves.',
+    rec: 'Balanced loadout: every missile counts until the next rearm. Drop tanks are refilled each wave.',
+    area: { r: 50000 },
+    setup(G) {
+      const pt = G.player.team; G.wave = 0; G.waveT = 6; G.killLimit = 0; G.center = new V3();
+      G.awacs = { [pt]: true, [other(pt)]: false };
+      const sp = this.spawnPoint(G, pt, 0, 2); G.player.spawn(sp.pos, sp.heading, sp.speed);
+      G.addAI(pt, pick(roster(pt)), this.spawnPoint(G, pt, 1, 2), { noRespawn: true });
+    },
+    spawnPoint(G, team, i) { return { pos: new V3(i * 900, 7000, (team === 'blue' ? 1 : -1) * 6000 + i * 300), heading: team === 'blue' ? 0 : Math.PI, speed: 250 }; },
+    patrol() { return new V3(rand(-5000, 5000), 7000, rand(-5000, 5000)); },
+    update(G, dt) {
+      const ot = other(G.player.team), alive = G.aircraft.some((a) => a.team === ot && a.alive);
+      if (alive) return;
+      if (G.wave > 0 && G.waveT > 8 && G.player.alive) { const p = G.player; p.setupWeapons(); p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.35); G.hud.message(`WAVE ${G.wave} CLEARED — REARMED & REFUELED`, '#8fe08a', 4, true); G.waveT = 8; }
+      G.waveT -= dt; if (G.waveT > 0) return;
+      G.wave++; G.waveT = 99;
+      const n = Math.min(1 + G.wave, 9), diff = G.wave < 3 ? 0 : G.wave < 6 ? 1 : 2, ang = rand(0, Math.PI * 2), c = G.player.alive ? G.player.pos : new V3();
+      for (let i = 0; i < n; i++) {
+        const p = new V3(clamp(c.x + Math.cos(ang) * 28000 + rand(-3000, 3000), -40000, 40000), 0, clamp(c.z + Math.sin(ang) * 28000 + rand(-3000, 3000), -40000, 40000)); p.y = Math.max(G.world.terrain.height(p.x, p.z) + 2500, 6500 + rand(-1000, 1500));
+        G.addAI(ot, pick(roster(ot)), { pos: p, heading: Math.atan2(c.x - p.x, -(c.z - p.z)), speed: 250 }, { noRespawn: true, difficulty: diff, patrol: c.clone().setY(7000) });
+      }
+      G.hud.message(`WAVE ${G.wave}: ${n} BANDITS — ${['ROOKIE', 'VETERAN', 'ACE'][diff]} PILOTS`, '#ffd070', 4.5, true); AUDIO.tone(880, 0.15, 0.15, 'square'); AUDIO.tone(660, 0.2, 0.15, 'square', null, 0.18);
+    },
+    hud(G) { return { left: 'KILLS ' + G.player.stats.kills, mid: G.clock(), right: 'WAVE ' + G.wave, sub: 'Bandits remaining: ' + G.aircraft.filter((a) => a.team !== G.player.team && a.alive).length }; },
+    score(G) { return G.player.stats.kills * 100 + Math.max(0, G.wave - 1) * 250; },
+    extra(G) { return `SURVIVAL SCORE <b style="color:#ffd27a">${this.score(G)}</b> &nbsp; • &nbsp; Reached wave ${G.wave} &nbsp; • &nbsp; Kills ${G.player.stats.kills}`; },
+    check(G) {
+      if (!G.player.alive && G.player.crashed) return { win: G.wave >= 5 ? true : null, title: 'SURVIVAL OVER', sub: `Reached wave ${G.wave} with ${G.player.stats.kills} kills` };
+      if (G.matchTime > G.cfg.time * 60) return { win: true, title: 'TIME UP — SURVIVED', sub: `Reached wave ${G.wave}` };
+      return null;
+    },
+  },
 };
+const MISSION_ORDER = ['bvr', 'dogfight', 'intercept', 'escort', 'awacs', 'duel', 'survival'];
 
 // ==== 18_game.js ====
 // ---------- Game: main loop, match flow, cameras ----------
@@ -5172,7 +5712,7 @@ class Game {
   units() { return this.hud.units(); }
   resize() { this.renderer.setSize(innerWidth, innerHeight, false); this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); if (this.menuCam) { this.menuCam.aspect = innerWidth / innerHeight; this.menuCam.updateProjectionMatrix(); } }
   applySettings() {
-    const s = this.settings;
+    const s = this.settings; FUEL.k = { real: 1, normal: 0.75, off: 0 }[s.fuelUse] ?? 0.75;
     this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * s.resScale);
     this.resize();
     AUDIO.setVolumes({ master: s.master, engine: s.engine, sfx: s.sfx, warn: s.warn });
@@ -5215,8 +5755,8 @@ class Game {
     this.menuFake = { scene: s, camera: this.menuCam, time: 0 };
     this.menuT = 0; this.setPreview(this.cfg.ac);
   }
-  makePreview(id, loadout) {
-    const a = new Aircraft(this.menuFake, id, AIRCRAFT[id].team, { loadout });
+  makePreview(id, custom) {
+    const a = new Aircraft(this.menuFake, id, AIRCRAFT[id].team, { custom });
     a.spawn(new V3(0, 0, 0), 0, 0, 0); a.gear = a.gearA = 1; a.syncVisual(0.016);
     a.model.root.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     for (const f of a.flames) f.visible = false;
@@ -5225,14 +5765,14 @@ class Game {
   }
   setPreview(id) {
     if (this.preview) this.menuScene.remove(this.preview.root);
-    this.preview = this.makePreview(id, this.cfg.loadout);
+    this.preview = this.makePreview(id, this.playerLoadout(id));
     const len = AIRCRAFT[id].len; this.previewDist = len * 2.3;
   }
   thumb(id) {
     if (this.thumbs && this.thumbs[id]) return this.thumbs[id];
     this.thumbs = this.thumbs || {};
     const W = 320, H = 150, rt = new THREE.WebGLRenderTarget(W, H, { samples: 4 });
-    const a = this.makePreview(id, 0); const prev = this.preview; if (prev) prev.root.visible = false;
+    const a = this.makePreview(id, presetLoadout(AIRCRAFT[id], 0)); const prev = this.preview; if (prev) prev.root.visible = false;
     const cam = new THREE.PerspectiveCamera(28, W / H, 0.5, 500); const L = AIRCRAFT[id].len;
     cam.position.set(L * 0.78, L * 0.38, L * 0.95); cam.lookAt(0, -0.25, 0); for (const o of this.menuFloor) o.visible = false; const amb = new THREE.AmbientLight(0xdfe8f0, 0.9); this.menuScene.add(amb);
     const bg = this.menuScene.background; this.menuScene.background = null;
@@ -5247,9 +5787,17 @@ class Game {
   onScreen(id) { this.menuView = id; }
   renderMenu(dt) {
     this.menuT += dt; const p = this.preview; if (!p) return;
-    p.root.rotation.y = this.menuT * 0.25; p.root.position.y = Math.sin(this.menuT * 0.8) * 0.12;
+    const d = this.previewDist, view = this.menuView, lo = view === 'loadout';
+    const open = lo ? 1 : 0; p.bayAnim.main = p.bayAnim.side = open; p.syncVisual(0.016);
+    for (const st of p.stations) if (st.hp.kind === 'bay') st.mesh.visible = lo;
+    if (lo) { this.loIdle = (this.loIdle || 0) + dt; if (this.loIdle > 4) this.loYaw = (this.loYaw ?? 2.3) + dt * 0.12; p.root.rotation.y = this.loYaw ?? 2.3; p.root.position.y = 0; }
+    else { p.root.rotation.y = this.menuT * 0.25; p.root.position.y = Math.sin(this.menuT * 0.8) * 0.12; }
     for (const f of p.flames) f.visible = false;
-    const d = this.previewDist, view = this.menuView;
+    if (lo) {
+      this.menuCam.position.set(0, d * 0.2, d * 0.98); this.menuCam.lookAt(0, -d * 0.03, 0);
+      this.menuCam.setViewOffset(innerWidth, innerHeight, 0, -innerHeight * 0.02, innerWidth, innerHeight);
+      this.renderer.render(this.menuScene, this.menuCam); this.ui.placeMarks(); return;
+    }
     const off = view === 'menu' ? new V3(d * 0.25, d * 0.22, d * 0.95) : new V3(d * 0.62, d * 0.34, d * 0.82);
     this.menuCam.position.copy(off);
     this.menuCam.lookAt(view === 'menu' ? -d * 0.18 : 0, view === 'aircraft' ? -d * 0.08 : 0, 0);
@@ -5274,9 +5822,9 @@ class Game {
     this.time = 0; this.matchTime = 0; this.aircraft = []; this.teamKills = { blue: 0, red: 0 }; this.picture = null;
     this.mode = this.cfg.mode; this.M = MODES[this.mode]; this.awacs = this.M.awacs ? { blue: true, red: true } : null;
     this.objectives = null; this.base = null; this.vip = null; this.outOfBounds = 0; this.ended = false; this.weaponsFree = false; this.ff = false;
-    this.hud.feed = []; this.hud.msgs = [];
+    this.hud.feed = []; this.hud.msgs = []; this.drops = [];
     const def = AIRCRAFT[this.cfg.ac];
-    this.player = new Aircraft(this, this.cfg.ac, def.team, { player: true, loadout: this.cfg.loadout, callsign: this.settings.callsign });
+    this.player = new Aircraft(this, this.cfg.ac, def.team, { player: true, custom: this.playerLoadout(), callsign: this.settings.callsign });
     this.aircraft.push(this.player); this.pilots = [this.player];
     this.M.setup(this);
     this.cockpit = new Cockpit(this.player);
@@ -5322,7 +5870,7 @@ class Game {
     const cs = opts.callsign || CALLSIGNS[team][used % 12] + ' ' + (1 + Math.floor(used / 12));
     const ld = Math.random() < 0.5 ? 0 : randi(0, def.loadouts.length - 1);
     const a = new Aircraft(this, id, team, { callsign: cs, loadout: ld, noRespawn: opts.noRespawn });
-    a.ai = new AIPilot(a, this.cfg.difficulty);
+    a.ai = new AIPilot(a, opts.difficulty ?? this.cfg.difficulty);
     a.ai.patrol = opts.patrol || (this.M.patrol ? this.M.patrol(this, team) : new V3());
     a.spawn(sp.pos, sp.heading, sp.speed);
     this.aircraft.push(a); this.pilots.push(a);
@@ -5345,18 +5893,19 @@ class Game {
       this.state = 'playing'; this.ui.show(null); if (AUDIO.ctx) AUDIO.ctx.resume(); this.last = performance.now();
     } else if (this.state === 'menu' && this.ui.cur !== 'menu') { this.ui.show('menu'); }
   }
-  clock() { const t = Math.max(0, this.cfg.time * 60 - this.matchTime); return Math.floor(t / 60) + ':' + pad(t % 60, 2); }
+  clock() { const t = Math.ceil(Math.max(0, this.cfg.time * 60 - this.matchTime)); return Math.floor(t / 60) + ':' + pad(t % 60, 2); }
   modeHUD() { return this.M.hud(this); }
   respawnText() {
     const p = this.player;
-    if (!this.cfg.respawn || p.noRespawn) return 'No respawns — spectating teammates (C to cycle)';
+    if (this.M.noPlayerRespawn) return 'Shot down — mission over';
+    if (!(this.M.respawn ?? this.cfg.respawn) || p.noRespawn) return 'No respawns — spectating teammates (C to cycle)';
     return 'Respawning in ' + Math.max(0, Math.ceil(7 - p.deadT)) + 's';
   }
   standardCheck() {
     const pt = this.player.team, ot = other(pt);
     const win = (w, sub) => ({ win: w === pt ? true : w ? false : null, title: w === pt ? 'VICTORY' : w ? 'DEFEAT' : 'DRAW', sub });
     if (this.teamKills.blue >= this.killLimit || this.teamKills.red >= this.killLimit) { const w = this.teamKills.blue >= this.killLimit ? 'blue' : 'red'; return win(w, `${w.toUpperCase()} reached ${this.killLimit} kills`); }
-    if (!this.cfg.respawn) {
+    if (!(this.M.respawn ?? this.cfg.respawn)) {
       const alive = (t) => this.aircraft.some((a) => a.team === t && a.alive && a.def.id !== 'transport');
       if (!alive(ot)) return win(pt, 'Enemy flight eliminated');
       if (!alive(pt)) return win(ot, 'Your flight was eliminated');
@@ -5371,7 +5920,7 @@ class Game {
       this.state = 'results'; AUDIO.silence(); AUDIO.stopEngine(); if (document.pointerLockElement) document.exitPointerLock();
       const pilots = this.pilots.filter((a) => a.def.id !== 'transport' && !a.raid && a.exitT === undefined || a.isPlayer).sort((a, b) => (a.team === b.team ? b.stats.score - a.stats.score : a.team === 'blue' ? -1 : 1));
       let extra = '';
-      if (this.mode === 'intercept') extra = `<div style="text-align:center;font-size:20px;letter-spacing:.2em;margin-bottom:16px">MISSION SCORE <b style="color:#ffd27a">${this.M.score(this)}</b> &nbsp; • &nbsp; Raiders destroyed ${this.raidKills} &nbsp; • &nbsp; Leaked ${this.leaks} &nbsp; • &nbsp; VIP ${this.vipStatus === 'landed' ? 'SAFE' : 'LOST'}</div>`;
+      if (this.M.extra) extra = `<div style="text-align:center;font-size:20px;letter-spacing:.2em;margin-bottom:16px">${this.M.extra(this)}</div>`;
       this.ui.results({ ...r, pilots, extra });
     }, 2500);
     this.hud.message(r.title, r.win ? '#8fe08a' : r.win === false ? '#ff8a80' : '#fff', 3, true);
@@ -5387,12 +5936,13 @@ class Game {
     victim.deadT = 0; victim.killedBy = killer && killer !== victim ? killer : null;
     if (killer && killer !== victim && killer.team !== victim.team) {
       killer.stats.kills++; killer.stats.score += 100; this.teamKills[killer.team]++;
-      if (victim.raid) { this.raidKills = (this.raidKills || 0) + 1; killer.stats.score += 50; }
+      if (victim.raid && !victim.striker) { this.raidKills = (this.raidKills || 0) + 1; killer.stats.score += 50; }
       for (const [a, d] of victim.damagers) if (a !== killer && a.team !== victim.team && d > 20) { a.stats.assists++; a.stats.score += 50; if (a.isPlayer) this.hud.message('ASSIST +50', '#cfe3ef', 2); }
-      if (killer.isPlayer) { this.hud.message((victim.raid ? 'RAIDER' : victim.def.id === 'transport' ? 'TRANSPORT' : 'TARGET') + ' DESTROYED  +' + (victim.raid ? 150 : 100), '#ffd070', 2.5, true); AUDIO.tone(1200, 0.08, 0.1, 'sine', null, 0.0); AUDIO.tone(1600, 0.12, 0.1, 'sine', null, 0.1); }
+      if (killer.isPlayer) { this.hud.message((victim.raid && !victim.striker ? 'RAIDER' : victim.def.id === 'transport' ? 'TRANSPORT' : 'TARGET') + ' DESTROYED  +' + (victim.raid ? 150 : 100), '#ffd070', 2.5, true); AUDIO.tone(1200, 0.08, 0.1, 'sine', null, 0.0); AUDIO.tone(1600, 0.12, 0.1, 'sine', null, 0.1); }
     } else if (killer && killer.team === victim.team && killer !== victim) { killer.stats.score -= 100; }
     this.hud.kill(victim.killedBy, victim, weapon);
-    if (victim === this.vip) this.hud.message('VIP TRANSPORT DESTROYED', '#ff6a5a', 4, true);
+    if (victim === this.vip) this.hud.message(this.mode === 'awacs' ? 'AWACS DESTROYED' : 'VIP TRANSPORT DESTROYED', '#ff6a5a', 4, true);
+    if (victim.striker && !victim.done) this.hud.message(victim.callsign.toUpperCase() + ' IS DOWN', '#ff6a5a', 3, true);
     if (victim.isPlayer) { AUDIO.silence(); this.deathPos = victim.pos.clone(); this.deathCamT = 0; }
   }
   // ---------- controls ----------
@@ -5435,6 +5985,7 @@ class Game {
     if (I.take('radarRange')) p.radar.rangeIdx = (p.radar.rangeIdx + 1) % 5;
     if (I.take('radarPower')) { p.radarOn = !p.radarOn; this.hud.message(p.radarOn ? 'RADAR ON' : 'RADAR SILENT', '#cfe3ef', 1.2); }
     if (I.take('cm')) p.dropCM();
+    if (I.take('jettison') && !p.jettison()) this.hud.message('NO TANKS TO JETTISON', '#cfe3ef', 1);
     if (I.take('gear')) { p.gear = p.gear ? 0 : 1; this.hud.message(p.gear ? 'GEAR DOWN' : 'GEAR UP', '#cfe3ef', 1); }
     if (I.take('flaps')) { p.flaps = p.flaps ? 0 : 1; if (p.flaps && p.ias > 190) { p.flaps = 0; this.hud.message('FLAPS: OVERSPEED', '#ffb43c', 1.2); } else this.hud.message(p.flaps ? 'FLAPS DOWN' : 'FLAPS UP', '#cfe3ef', 1); }
     if (I.take('sweep') && p.fm.sweepDef) { p.sweepMode = { auto: 'aft', aft: 'fwd', fwd: 'auto' }[p.sweepMode]; this.hud.message('WING SWEEP ' + p.sweepMode.toUpperCase(), '#cfe3ef', 1.2); }
@@ -5476,7 +6027,7 @@ class Game {
       let focus = p.crashed ? this.deathPos : p.pos;
       if (!p.crashed) this.deathPos.copy(p.pos);
       if (this.deathCamT < 3.5 && k && k.alive) focus = k.pos;
-      if ((!this.cfg.respawn || p.noRespawn) && this.deathCamT > 6) {
+      if ((!(this.M.respawn ?? this.cfg.respawn) || this.M.noPlayerRespawn || p.noRespawn) && this.deathCamT > 6) {
         const mates = this.aircraft.filter((a) => a.team === p.team && a.alive && a !== p);
         if (mates.length) focus = mates[(this.specIdx || 0) % mates.length].pos;
       }
@@ -5523,6 +6074,7 @@ class Game {
     this.dlT = (this.dlT || 0) - dt; if (this.dlT <= 0) { this.dlT = 0.5; Sensors.datalink(this); }
     for (const a of this.aircraft) { if (a.removed) continue; a.updateSensors(dt); a.update(dt); a.updateWarnings(dt); }
     this.weapons.update(dt);
+    this.updateDrops(dt);
     if (this.M.update) this.M.update(this, dt);
     this.updateRespawns(dt);
     this.boundary(dt);
@@ -5543,11 +6095,24 @@ class Game {
     // win check
     if (!this.ended) { const r = this.M.check(this); if (r) this.endMatch(r); }
   }
+  playerLoadout(id = this.cfg.ac) {
+    const def = AIRCRAFT[id], l = this.cfg.loads && this.cfg.loads[id];
+    if (l && l.st) { const st = {}; for (const k in l.st) if (def.stations[k] && def.stations[k][1].includes(l.st[k])) st[k] = l.st[k]; return { name: l.name || 'Custom', st, fuel: clamp(l.fuel ?? 1, 0.25, 1) }; }
+    return presetLoadout(def, this.cfg.loadout);
+  }
+  updateDrops(dt) {
+    for (let i = this.drops.length - 1; i >= 0; i--) {
+      const d = this.drops[i]; d.t += dt;
+      d.vel.y -= G0 * dt; d.vel.multiplyScalar(1 - 0.08 * dt); d.mesh.position.addScaledVector(d.vel, dt);
+      d.mesh.rotateX(d.spin.x * dt); d.mesh.rotateZ(d.spin.z * dt); d.spin.x += 0.3 * dt;
+      if (d.t > 25 || d.mesh.position.y < this.world.terrain.height(d.mesh.position.x, d.mesh.position.z)) { this.scene.remove(d.mesh); this.drops.splice(i, 1); }
+    }
+  }
   updateRespawns(dt) {
     for (const a of this.aircraft) {
       if (a.alive || a.removed || a.noRespawn) continue;
       a.deadT = (a.deadT || 0) + dt;
-      const can = this.cfg.respawn && !this.ended && !(this.mode === 'intercept' && !a.isPlayer && !a.ai);
+      const can = (this.M.respawn ?? this.cfg.respawn) && !this.ended && !(this.M.noAIRespawn && !a.isPlayer) && !(this.M.noPlayerRespawn && a.isPlayer);
       if (!can) { if (!a.isPlayer && a.crashed && a.deadT > 15) a.remove(); continue; }
       if (a.deadT > (a.isPlayer ? 7 : 14) && (a.crashed || a.deadT > 10)) {
         const n = this.cfg.size; const sp = this.M.spawnPoint(this, a.team, a.spawnIdx || 0, n);
@@ -5563,7 +6128,7 @@ class Game {
     if (d > A.r) { this.outOfBounds = (this.outOfBounds || 10) - dt; if (this.outOfBounds <= 0) { this.outOfBounds = 0; p.destroy(null, 'blast'); } }
     else this.outOfBounds = 0;
     // AI boundary handled by ai map edge; keep dogfight AI inside
-    if (this.mode === 'dogfight') for (const a of this.aircraft) if (a.ai && a.alive && Math.hypot(a.pos.x, a.pos.z) > A.r * 0.8) a.ai.patrol = new V3(0, 4500, 0), a.ai.forceHome = true;
+    if (this.M.close) for (const a of this.aircraft) if (a.ai && a.alive && Math.hypot(a.pos.x, a.pos.z) > A.r * 0.8) a.ai.patrol = new V3(0, 4500, 0), a.ai.forceHome = true;
   }
   updateAudio(dt) {
     const p = this.player; if (!AUDIO.ctx) return;

@@ -67,7 +67,7 @@ class AIPilot {
     const a = this.ac, g = a.game; if (!a.alive) { a.ctl.gun = false; return; }
     this.t += dt; this.decT -= dt;
     if (a.def.ai.style === 'transport') return this.transport(dt);
-    if (this.decT <= 0) { this.decT = this.sk.react * rand(0.6, 1.2); this.decide(); }
+    if (this.decT <= 0) { this.decT = this.sk.react * rand(0.6, 1.2); this.decide(); if (a.hasTanks && (this.state === 'dogfight' || this.state === 'defend' || a.fuelExt < 1)) a.jettison(); }
     let gFrac = this.sk.gFrac * this.gf, d = this.desired.clone();
     a.ctl.gun = false;
     switch (this.state) {
@@ -131,7 +131,7 @@ class AIPilot {
       if (!t.alive || t.team === a.team) return;
       const d = t.pos.distanceTo(a.pos); const off = 1 - _v1.copy(t.pos).sub(a.pos).normalize().dot(a.fwd);
       let s = d * (1 + off * 0.6);
-      if (t.isObjective) s *= 0.45;
+      if (t.isObjective) s *= t.striker ? 0.8 : 0.45;
       if (t.radar && t.radar.lock === a) s *= 0.7;
       if (t === this.target) s *= 0.8;
       if (s < bs) { bs = s; best = t; }
@@ -142,14 +142,14 @@ class AIPilot {
     this.target = best;
     if (!best) { this.state = 'patrol'; return; }
     const d = best.pos.distanceTo(a.pos);
-    this.state = d < (g.mode === 'dogfight' ? 9000 : 6500) ? 'dogfight' : 'bvr';
+    this.state = d < ((g.M && g.M.close) ? 9000 : 6500) ? 'dogfight' : 'bvr';
     // lock management
     if (a.canLock(best)) { if (a.radar.lock !== best && (a.def.radar.range > 0)) a.lockTarget(best); }
     else if (a.radar.lock && !a.radar.lock.alive) a.lockTarget(null);
   }
   patrolDir(dt) {
     const a = this.ac, p = this.patrol || new V3(0, 0, 0);
-    const alt = this.p.alt * (a.game.mode === 'dogfight' ? 0.6 : 1);
+    const alt = this.p.alt * ((a.game.M && a.game.M.close) ? 0.6 : 1);
     const to = new V3(p.x - a.pos.x, 0, p.z - a.pos.z); const dd = to.length();
     if (dd < 3000) { // orbit around point (racetrack-ish)
       const ang = this.t * 0.03 + a.id; to.set(Math.cos(ang) * 8000 + p.x - a.pos.x, 0, Math.sin(ang) * 8000 + p.z - a.pos.z);
@@ -243,7 +243,7 @@ class AIPilot {
   raid(dt) {
     const a = this.ac, T = a.game.world.terrain, r = a.raid;
     const to = new V3(r.x - a.pos.x, 0, r.z - a.pos.z).normalize();
-    const want = Math.max(T.height(a.pos.x + a.vel.x * 8, a.pos.z + a.vel.z * 8), T.height(a.pos.x, a.pos.z)) + 1800;
+    const want = Math.max(T.height(a.pos.x + a.vel.x * 8, a.pos.z + a.vel.z * 8), T.height(a.pos.x, a.pos.z)) + (a.striker ? 1100 : 1800);
     to.y = clamp((want - a.pos.y) / 2500, -0.25, 0.3); this.thr = 0.97; return to;
   }
   extend(dt) {
@@ -277,8 +277,10 @@ class AIPilot {
   transport(dt) {
     const a = this.ac; const wp = this.waypoints && this.waypoints[this.wpi];
     if (!wp) { this.steer(a.fwd.clone().setY(0), 0.4); a.ctl.thr = 0.8; return; }
-    const to = new V3(wp.x - a.pos.x, 0, wp.z - a.pos.z); if (to.length() < 2500) this.wpi = Math.min(this.wpi + 1, this.waypoints.length - 1);
-    to.normalize(); to.y = clamp((wp.y - a.pos.y) / 2500, -0.15, 0.15);
+    const to = new V3(wp.x - a.pos.x, 0, wp.z - a.pos.z); if (to.length() < 2500) this.wpi = this.loop ? (this.wpi + 1) % this.waypoints.length : Math.min(this.wpi + 1, this.waypoints.length - 1);
+    const hf = Math.atan2(a.fwd.x, -a.fwd.z), dh = clamp(wrapPi(Math.atan2(to.x, -to.z) - hf), -0.3, 0.3);
+    const up = _v4.set(0, 1, 0).applyQuaternion(a.quat);
+    to.set(Math.sin(hf + dh), 0, -Math.cos(hf + dh)); to.y = clamp((wp.y - a.pos.y) / 2500, -0.15, 0.15) + clamp(-a.vel.y / 120, -0.1, 0.1) + (up.y < 0.75 ? 0.06 : 0);
     const T = a.game.world.terrain; const ah = T.height(a.pos.x + a.vel.x * 10, a.pos.z + a.vel.z * 10);
     if (a.pos.y < ah + 500) to.y = 0.3;
     this.steer(to, 0.5); a.ctl.thr = 0.85;

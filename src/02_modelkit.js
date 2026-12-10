@@ -394,3 +394,26 @@ MK.gearLeg = function (top, len, wr, nW, mats, opts = {}) {
   grp.userData.dir = opts.dir || 1;
   return grp;
 };
+
+// Drop tank / gun pod meshes (axis along -Z, top of store at y = 0)
+MK.storeCache = {};
+MK.storeMesh = function (w) {
+  let c = MK.storeCache[w.id];
+  if (!c) {
+    const L = w.L, r = w.d / 2, pts = [];
+    if (w.type === 'gunpod') {
+      pts.push([0.02, L / 2 + 0.25], [0.05, L / 2 + 0.25], [0.06, L / 2 - 0.02], [r * 0.7, L / 2 - 0.1], [r, L / 2 - 0.5], [r, -L / 2 + 0.3], [r * 0.7, -L / 2], [0.01, -L / 2]);
+    } else {
+      const N = 9; for (let i = 0; i <= N; i++) { const t = i / N; pts.push([Math.max(0.01, r * Math.sqrt(1 - Math.pow(1 - t, 2.2))), L / 2 - t * L * 0.32]); }
+      pts.push([r, -L / 2 + L * 0.3]); pts.push([r * 0.72, -L / 2 + L * 0.1]); pts.push([r * 0.28, -L / 2]); pts.push([0.01, -L / 2]);
+    }
+    const geo = new THREE.LatheGeometry(pts.map(([a, b]) => new THREE.Vector2(a, b)), 20); geo.rotateX(-Math.PI / 2);
+    const fins = [];
+    if (w.fins) for (let i = 0; i < w.fins; i++) { const f = new THREE.BoxGeometry(0.02, r * 0.9, L * 0.14); f.translate(0, r * 0.95, L / 2 - L * 0.1); f.rotateZ(Math.PI + (i - 1) * (Math.PI * 2 / 3)); fins.push(f); }
+    const mat = new THREE.MeshStandardMaterial({ color: w.type === 'gunpod' ? 0x6b7064 : w.col, roughness: 0.55, metalness: 0.25 });
+    c = MK.storeCache[w.id] = { geo, fin: fins.length ? MK.merge(fins) : null, mat };
+  }
+  const g = new THREE.Group(), m = new THREE.Mesh(c.geo, c.mat); m.position.y = -w.d / 2; m.castShadow = true; g.add(m);
+  if (c.fin) { const f = new THREE.Mesh(c.fin, c.mat); f.position.y = -w.d / 2; f.castShadow = true; g.add(f); }
+  return g;
+};

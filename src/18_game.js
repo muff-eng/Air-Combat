@@ -22,7 +22,7 @@ class Game {
   units() { return this.hud.units(); }
   resize() { this.renderer.setSize(innerWidth, innerHeight, false); this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); if (this.menuCam) { this.menuCam.aspect = innerWidth / innerHeight; this.menuCam.updateProjectionMatrix(); } }
   applySettings() {
-    const s = this.settings;
+    const s = this.settings; FUEL.k = { real: 1, normal: 0.75, off: 0 }[s.fuelUse] ?? 0.75;
     this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * s.resScale);
     this.resize();
     AUDIO.setVolumes({ master: s.master, engine: s.engine, sfx: s.sfx, warn: s.warn });
@@ -65,8 +65,8 @@ class Game {
     this.menuFake = { scene: s, camera: this.menuCam, time: 0 };
     this.menuT = 0; this.setPreview(this.cfg.ac);
   }
-  makePreview(id, loadout) {
-    const a = new Aircraft(this.menuFake, id, AIRCRAFT[id].team, { loadout });
+  makePreview(id, custom) {
+    const a = new Aircraft(this.menuFake, id, AIRCRAFT[id].team, { custom });
     a.spawn(new V3(0, 0, 0), 0, 0, 0); a.gear = a.gearA = 1; a.syncVisual(0.016);
     a.model.root.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     for (const f of a.flames) f.visible = false;
@@ -75,14 +75,14 @@ class Game {
   }
   setPreview(id) {
     if (this.preview) this.menuScene.remove(this.preview.root);
-    this.preview = this.makePreview(id, this.cfg.loadout);
+    this.preview = this.makePreview(id, this.playerLoadout(id));
     const len = AIRCRAFT[id].len; this.previewDist = len * 2.3;
   }
   thumb(id) {
     if (this.thumbs && this.thumbs[id]) return this.thumbs[id];
     this.thumbs = this.thumbs || {};
     const W = 320, H = 150, rt = new THREE.WebGLRenderTarget(W, H, { samples: 4 });
-    const a = this.makePreview(id, 0); const prev = this.preview; if (prev) prev.root.visible = false;
+    const a = this.makePreview(id, presetLoadout(AIRCRAFT[id], 0)); const prev = this.preview; if (prev) prev.root.visible = false;
     const cam = new THREE.PerspectiveCamera(28, W / H, 0.5, 500); const L = AIRCRAFT[id].len;
     cam.position.set(L * 0.78, L * 0.38, L * 0.95); cam.lookAt(0, -0.25, 0); for (const o of this.menuFloor) o.visible = false; const amb = new THREE.AmbientLight(0xdfe8f0, 0.9); this.menuScene.add(amb);
     const bg = this.menuScene.background; this.menuScene.background = null;
@@ -97,9 +97,17 @@ class Game {
   onScreen(id) { this.menuView = id; }
   renderMenu(dt) {
     this.menuT += dt; const p = this.preview; if (!p) return;
-    p.root.rotation.y = this.menuT * 0.25; p.root.position.y = Math.sin(this.menuT * 0.8) * 0.12;
+    const d = this.previewDist, view = this.menuView, lo = view === 'loadout';
+    const open = lo ? 1 : 0; p.bayAnim.main = p.bayAnim.side = open; p.syncVisual(0.016);
+    for (const st of p.stations) if (st.hp.kind === 'bay') st.mesh.visible = lo;
+    if (lo) { this.loIdle = (this.loIdle || 0) + dt; if (this.loIdle > 4) this.loYaw = (this.loYaw ?? 2.3) + dt * 0.12; p.root.rotation.y = this.loYaw ?? 2.3; p.root.position.y = 0; }
+    else { p.root.rotation.y = this.menuT * 0.25; p.root.position.y = Math.sin(this.menuT * 0.8) * 0.12; }
     for (const f of p.flames) f.visible = false;
-    const d = this.previewDist, view = this.menuView;
+    if (lo) {
+      this.menuCam.position.set(0, d * 0.2, d * 0.98); this.menuCam.lookAt(0, -d * 0.03, 0);
+      this.menuCam.setViewOffset(innerWidth, innerHeight, 0, -innerHeight * 0.02, innerWidth, innerHeight);
+      this.renderer.render(this.menuScene, this.menuCam); this.ui.placeMarks(); return;
+    }
     const off = view === 'menu' ? new V3(d * 0.25, d * 0.22, d * 0.95) : new V3(d * 0.62, d * 0.34, d * 0.82);
     this.menuCam.position.copy(off);
     this.menuCam.lookAt(view === 'menu' ? -d * 0.18 : 0, view === 'aircraft' ? -d * 0.08 : 0, 0);
@@ -124,9 +132,9 @@ class Game {
     this.time = 0; this.matchTime = 0; this.aircraft = []; this.teamKills = { blue: 0, red: 0 }; this.picture = null;
     this.mode = this.cfg.mode; this.M = MODES[this.mode]; this.awacs = this.M.awacs ? { blue: true, red: true } : null;
     this.objectives = null; this.base = null; this.vip = null; this.outOfBounds = 0; this.ended = false; this.weaponsFree = false; this.ff = false;
-    this.hud.feed = []; this.hud.msgs = [];
+    this.hud.feed = []; this.hud.msgs = []; this.drops = [];
     const def = AIRCRAFT[this.cfg.ac];
-    this.player = new Aircraft(this, this.cfg.ac, def.team, { player: true, loadout: this.cfg.loadout, callsign: this.settings.callsign });
+    this.player = new Aircraft(this, this.cfg.ac, def.team, { player: true, custom: this.playerLoadout(), callsign: this.settings.callsign });
     this.aircraft.push(this.player); this.pilots = [this.player];
     this.M.setup(this);
     this.cockpit = new Cockpit(this.player);
@@ -172,7 +180,7 @@ class Game {
     const cs = opts.callsign || CALLSIGNS[team][used % 12] + ' ' + (1 + Math.floor(used / 12));
     const ld = Math.random() < 0.5 ? 0 : randi(0, def.loadouts.length - 1);
     const a = new Aircraft(this, id, team, { callsign: cs, loadout: ld, noRespawn: opts.noRespawn });
-    a.ai = new AIPilot(a, this.cfg.difficulty);
+    a.ai = new AIPilot(a, opts.difficulty ?? this.cfg.difficulty);
     a.ai.patrol = opts.patrol || (this.M.patrol ? this.M.patrol(this, team) : new V3());
     a.spawn(sp.pos, sp.heading, sp.speed);
     this.aircraft.push(a); this.pilots.push(a);
@@ -195,18 +203,19 @@ class Game {
       this.state = 'playing'; this.ui.show(null); if (AUDIO.ctx) AUDIO.ctx.resume(); this.last = performance.now();
     } else if (this.state === 'menu' && this.ui.cur !== 'menu') { this.ui.show('menu'); }
   }
-  clock() { const t = Math.max(0, this.cfg.time * 60 - this.matchTime); return Math.floor(t / 60) + ':' + pad(t % 60, 2); }
+  clock() { const t = Math.ceil(Math.max(0, this.cfg.time * 60 - this.matchTime)); return Math.floor(t / 60) + ':' + pad(t % 60, 2); }
   modeHUD() { return this.M.hud(this); }
   respawnText() {
     const p = this.player;
-    if (!this.cfg.respawn || p.noRespawn) return 'No respawns — spectating teammates (C to cycle)';
+    if (this.M.noPlayerRespawn) return 'Shot down — mission over';
+    if (!(this.M.respawn ?? this.cfg.respawn) || p.noRespawn) return 'No respawns — spectating teammates (C to cycle)';
     return 'Respawning in ' + Math.max(0, Math.ceil(7 - p.deadT)) + 's';
   }
   standardCheck() {
     const pt = this.player.team, ot = other(pt);
     const win = (w, sub) => ({ win: w === pt ? true : w ? false : null, title: w === pt ? 'VICTORY' : w ? 'DEFEAT' : 'DRAW', sub });
     if (this.teamKills.blue >= this.killLimit || this.teamKills.red >= this.killLimit) { const w = this.teamKills.blue >= this.killLimit ? 'blue' : 'red'; return win(w, `${w.toUpperCase()} reached ${this.killLimit} kills`); }
-    if (!this.cfg.respawn) {
+    if (!(this.M.respawn ?? this.cfg.respawn)) {
       const alive = (t) => this.aircraft.some((a) => a.team === t && a.alive && a.def.id !== 'transport');
       if (!alive(ot)) return win(pt, 'Enemy flight eliminated');
       if (!alive(pt)) return win(ot, 'Your flight was eliminated');
@@ -221,7 +230,7 @@ class Game {
       this.state = 'results'; AUDIO.silence(); AUDIO.stopEngine(); if (document.pointerLockElement) document.exitPointerLock();
       const pilots = this.pilots.filter((a) => a.def.id !== 'transport' && !a.raid && a.exitT === undefined || a.isPlayer).sort((a, b) => (a.team === b.team ? b.stats.score - a.stats.score : a.team === 'blue' ? -1 : 1));
       let extra = '';
-      if (this.mode === 'intercept') extra = `<div style="text-align:center;font-size:20px;letter-spacing:.2em;margin-bottom:16px">MISSION SCORE <b style="color:#ffd27a">${this.M.score(this)}</b> &nbsp; • &nbsp; Raiders destroyed ${this.raidKills} &nbsp; • &nbsp; Leaked ${this.leaks} &nbsp; • &nbsp; VIP ${this.vipStatus === 'landed' ? 'SAFE' : 'LOST'}</div>`;
+      if (this.M.extra) extra = `<div style="text-align:center;font-size:20px;letter-spacing:.2em;margin-bottom:16px">${this.M.extra(this)}</div>`;
       this.ui.results({ ...r, pilots, extra });
     }, 2500);
     this.hud.message(r.title, r.win ? '#8fe08a' : r.win === false ? '#ff8a80' : '#fff', 3, true);
@@ -237,12 +246,13 @@ class Game {
     victim.deadT = 0; victim.killedBy = killer && killer !== victim ? killer : null;
     if (killer && killer !== victim && killer.team !== victim.team) {
       killer.stats.kills++; killer.stats.score += 100; this.teamKills[killer.team]++;
-      if (victim.raid) { this.raidKills = (this.raidKills || 0) + 1; killer.stats.score += 50; }
+      if (victim.raid && !victim.striker) { this.raidKills = (this.raidKills || 0) + 1; killer.stats.score += 50; }
       for (const [a, d] of victim.damagers) if (a !== killer && a.team !== victim.team && d > 20) { a.stats.assists++; a.stats.score += 50; if (a.isPlayer) this.hud.message('ASSIST +50', '#cfe3ef', 2); }
-      if (killer.isPlayer) { this.hud.message((victim.raid ? 'RAIDER' : victim.def.id === 'transport' ? 'TRANSPORT' : 'TARGET') + ' DESTROYED  +' + (victim.raid ? 150 : 100), '#ffd070', 2.5, true); AUDIO.tone(1200, 0.08, 0.1, 'sine', null, 0.0); AUDIO.tone(1600, 0.12, 0.1, 'sine', null, 0.1); }
+      if (killer.isPlayer) { this.hud.message((victim.raid && !victim.striker ? 'RAIDER' : victim.def.id === 'transport' ? 'TRANSPORT' : 'TARGET') + ' DESTROYED  +' + (victim.raid ? 150 : 100), '#ffd070', 2.5, true); AUDIO.tone(1200, 0.08, 0.1, 'sine', null, 0.0); AUDIO.tone(1600, 0.12, 0.1, 'sine', null, 0.1); }
     } else if (killer && killer.team === victim.team && killer !== victim) { killer.stats.score -= 100; }
     this.hud.kill(victim.killedBy, victim, weapon);
-    if (victim === this.vip) this.hud.message('VIP TRANSPORT DESTROYED', '#ff6a5a', 4, true);
+    if (victim === this.vip) this.hud.message(this.mode === 'awacs' ? 'AWACS DESTROYED' : 'VIP TRANSPORT DESTROYED', '#ff6a5a', 4, true);
+    if (victim.striker && !victim.done) this.hud.message(victim.callsign.toUpperCase() + ' IS DOWN', '#ff6a5a', 3, true);
     if (victim.isPlayer) { AUDIO.silence(); this.deathPos = victim.pos.clone(); this.deathCamT = 0; }
   }
   // ---------- controls ----------
@@ -285,6 +295,7 @@ class Game {
     if (I.take('radarRange')) p.radar.rangeIdx = (p.radar.rangeIdx + 1) % 5;
     if (I.take('radarPower')) { p.radarOn = !p.radarOn; this.hud.message(p.radarOn ? 'RADAR ON' : 'RADAR SILENT', '#cfe3ef', 1.2); }
     if (I.take('cm')) p.dropCM();
+    if (I.take('jettison') && !p.jettison()) this.hud.message('NO TANKS TO JETTISON', '#cfe3ef', 1);
     if (I.take('gear')) { p.gear = p.gear ? 0 : 1; this.hud.message(p.gear ? 'GEAR DOWN' : 'GEAR UP', '#cfe3ef', 1); }
     if (I.take('flaps')) { p.flaps = p.flaps ? 0 : 1; if (p.flaps && p.ias > 190) { p.flaps = 0; this.hud.message('FLAPS: OVERSPEED', '#ffb43c', 1.2); } else this.hud.message(p.flaps ? 'FLAPS DOWN' : 'FLAPS UP', '#cfe3ef', 1); }
     if (I.take('sweep') && p.fm.sweepDef) { p.sweepMode = { auto: 'aft', aft: 'fwd', fwd: 'auto' }[p.sweepMode]; this.hud.message('WING SWEEP ' + p.sweepMode.toUpperCase(), '#cfe3ef', 1.2); }
@@ -326,7 +337,7 @@ class Game {
       let focus = p.crashed ? this.deathPos : p.pos;
       if (!p.crashed) this.deathPos.copy(p.pos);
       if (this.deathCamT < 3.5 && k && k.alive) focus = k.pos;
-      if ((!this.cfg.respawn || p.noRespawn) && this.deathCamT > 6) {
+      if ((!(this.M.respawn ?? this.cfg.respawn) || this.M.noPlayerRespawn || p.noRespawn) && this.deathCamT > 6) {
         const mates = this.aircraft.filter((a) => a.team === p.team && a.alive && a !== p);
         if (mates.length) focus = mates[(this.specIdx || 0) % mates.length].pos;
       }
@@ -373,6 +384,7 @@ class Game {
     this.dlT = (this.dlT || 0) - dt; if (this.dlT <= 0) { this.dlT = 0.5; Sensors.datalink(this); }
     for (const a of this.aircraft) { if (a.removed) continue; a.updateSensors(dt); a.update(dt); a.updateWarnings(dt); }
     this.weapons.update(dt);
+    this.updateDrops(dt);
     if (this.M.update) this.M.update(this, dt);
     this.updateRespawns(dt);
     this.boundary(dt);
@@ -393,11 +405,24 @@ class Game {
     // win check
     if (!this.ended) { const r = this.M.check(this); if (r) this.endMatch(r); }
   }
+  playerLoadout(id = this.cfg.ac) {
+    const def = AIRCRAFT[id], l = this.cfg.loads && this.cfg.loads[id];
+    if (l && l.st) { const st = {}; for (const k in l.st) if (def.stations[k] && def.stations[k][1].includes(l.st[k])) st[k] = l.st[k]; return { name: l.name || 'Custom', st, fuel: clamp(l.fuel ?? 1, 0.25, 1) }; }
+    return presetLoadout(def, this.cfg.loadout);
+  }
+  updateDrops(dt) {
+    for (let i = this.drops.length - 1; i >= 0; i--) {
+      const d = this.drops[i]; d.t += dt;
+      d.vel.y -= G0 * dt; d.vel.multiplyScalar(1 - 0.08 * dt); d.mesh.position.addScaledVector(d.vel, dt);
+      d.mesh.rotateX(d.spin.x * dt); d.mesh.rotateZ(d.spin.z * dt); d.spin.x += 0.3 * dt;
+      if (d.t > 25 || d.mesh.position.y < this.world.terrain.height(d.mesh.position.x, d.mesh.position.z)) { this.scene.remove(d.mesh); this.drops.splice(i, 1); }
+    }
+  }
   updateRespawns(dt) {
     for (const a of this.aircraft) {
       if (a.alive || a.removed || a.noRespawn) continue;
       a.deadT = (a.deadT || 0) + dt;
-      const can = this.cfg.respawn && !this.ended && !(this.mode === 'intercept' && !a.isPlayer && !a.ai);
+      const can = (this.M.respawn ?? this.cfg.respawn) && !this.ended && !(this.M.noAIRespawn && !a.isPlayer) && !(this.M.noPlayerRespawn && a.isPlayer);
       if (!can) { if (!a.isPlayer && a.crashed && a.deadT > 15) a.remove(); continue; }
       if (a.deadT > (a.isPlayer ? 7 : 14) && (a.crashed || a.deadT > 10)) {
         const n = this.cfg.size; const sp = this.M.spawnPoint(this, a.team, a.spawnIdx || 0, n);
@@ -413,7 +438,7 @@ class Game {
     if (d > A.r) { this.outOfBounds = (this.outOfBounds || 10) - dt; if (this.outOfBounds <= 0) { this.outOfBounds = 0; p.destroy(null, 'blast'); } }
     else this.outOfBounds = 0;
     // AI boundary handled by ai map edge; keep dogfight AI inside
-    if (this.mode === 'dogfight') for (const a of this.aircraft) if (a.ai && a.alive && Math.hypot(a.pos.x, a.pos.z) > A.r * 0.8) a.ai.patrol = new V3(0, 4500, 0), a.ai.forceHome = true;
+    if (this.M.close) for (const a of this.aircraft) if (a.ai && a.alive && Math.hypot(a.pos.x, a.pos.z) > A.r * 0.8) a.ai.patrol = new V3(0, 4500, 0), a.ai.forceHome = true;
   }
   updateAudio(dt) {
     const p = this.player; if (!AUDIO.ctx) return;
