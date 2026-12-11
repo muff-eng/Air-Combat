@@ -3,7 +3,7 @@ const KEY_ACTIONS = [
   ['pitchDown', 'Pitch down (nose down)', 'KeyW'], ['pitchUp', 'Pitch up (nose up)', 'KeyS'], ['rollLeft', 'Roll left', 'KeyA'], ['rollRight', 'Roll right', 'KeyD'],
   ['yawLeft', 'Yaw left', 'KeyQ'], ['yawRight', 'Yaw right', 'KeyE'], ['thrUp', 'Throttle up', 'ShiftLeft'], ['thrDown', 'Throttle down', 'ControlLeft'],
   ['gun', 'Fire cannon', 'Space'], ['missile', 'Fire missile (also LMB)', 'Enter'], ['wpn1', 'Select IR missiles', 'Digit1'], ['wpn2', 'Select medium-range radar missiles', 'Digit2'],
-  ['wpn3', 'Select long-range radar missiles', 'Digit3'], ['lock', 'Radar lock / cycle target', 'KeyR'], ['unlock', 'Break lock', 'KeyU'], ['radarRange', 'Radar range scale', 'KeyT'],
+  ['wpn3', 'Select long-range radar missiles', 'Digit3'], ['wpn4', 'Select air-to-ground (again = next type)', 'Digit4'], ['lock', 'Radar lock / cycle target', 'KeyR'], ['unlock', 'Break lock', 'KeyU'], ['radarRange', 'Radar range scale', 'KeyT'],
   ['radarPower', 'Radar on / off (emissions)', 'KeyY'], ['cm', 'Countermeasures (flare + chaff)', 'KeyX'], ['camera', 'Cycle camera', 'KeyC'], ['gear', 'Landing gear', 'KeyG'],
   ['flaps', 'Flaps', 'KeyF'], ['brake', 'Airbrake (hold)', 'KeyB'], ['sweep', 'Wing sweep mode (F-14)', 'KeyV'], ['zoom', 'Zoom (hold)', 'KeyZ'],
   ['hud', 'Toggle HUD', 'KeyH'], ['lookBack', 'Look back (hold)', 'KeyL'], ['jettison', 'Jettison drop tanks', 'KeyJ'],
@@ -136,7 +136,7 @@ class UI {
       <div class="desc">${d.desc}</div>
       <div class="stats">${bar('Speed', d.ratings.speed)}${bar('Maneuver', d.ratings.maneuver)}${bar('Radar', d.ratings.radar)}${bar('Weapons', d.ratings.weapons)}</div>
       <div class="loads">${d.loadouts.map((l, i) => `<button class="sbtn ${ld.name === l.name ? 'sel' : ''}" data-l="${i}">${l.name}</button>`).join('')}</div>
-      <div class="ldesc">${Object.entries(wl).map(([w, n]) => `${n}× ${WEAPONS[w].name} <span style="color:#6f8899">(${WEAPONS[w].type === 'tank' ? Math.round(WEAPONS[w].fuel) + ' kg fuel' : WEAPONS[w].type.toUpperCase() + ', ' + Math.round(WEAPONS[w].range / 1000) + ' km'})</span>`).join(' &nbsp;•&nbsp; ')}${gun ? ' &nbsp;•&nbsp; ' + gun.name + ' ×' + gun.ammo : ''} &nbsp;•&nbsp; ${d.cms} CM</div>`;
+      <div class="ldesc">${Object.entries(wl).map(([w, n]) => `${n}× ${WEAPONS[w].name} <span style="color:#6f8899">(${WEAPONS[w].type === 'tank' ? Math.round(WEAPONS[w].fuel) + ' kg fuel' : WEAPONS[w].type === 'ag' ? 'A/G ' + AG_LABEL[WEAPONS[w].ag] : WEAPONS[w].type.toUpperCase() + ', ' + Math.round(WEAPONS[w].range / 1000) + ' km'})</span>`).join(' &nbsp;•&nbsp; ')}${gun ? ' &nbsp;•&nbsp; ' + gun.name + ' ×' + gun.ammo : ''} &nbsp;•&nbsp; ${d.cms} CM</div>`;
     el('acInfo').querySelectorAll('[data-l]').forEach((b) => (b.onclick = () => { AUDIO.click(); c.loadout = +b.dataset.l; c.loads = c.loads || {}; c.loads[c.ac] = presetLoadout(d, c.loadout); this.buildAircraft(); G.setPreview(c.ac); }));
   }
   buildModes() {
@@ -145,7 +145,7 @@ class UI {
     for (const id of MISSION_ORDER) {
       const m = MODES[id], it = document.createElement('div'); it.className = 'mitem' + (c.mode === id ? ' sel' : '');
       const cv = document.createElement('canvas'); cv.width = 360; cv.height = 190; m.art(cv.getContext('2d'), 360, 190); it.appendChild(cv);
-      it.insertAdjacentHTML('beforeend', `<div><b>${m.name}</b><span>${m.brief}</span></div>`);
+      it.insertAdjacentHTML('beforeend', `<div><b>${m.name}${m.solo ? ' <em class="solo">SOLO</em>' : ''}${m.ag ? ' <em class="solo ag">A/G</em>' : ''}</b><span>${m.brief}</span></div>`);
       it.onclick = () => { AUDIO.click(); c.mode = id; this.buildModes(); }; it.onmouseenter = () => AUDIO.hover();
       list.appendChild(it);
     }
@@ -154,7 +154,7 @@ class UI {
     B.innerHTML = `<div class="top"><canvas class="art" width="360" height="190"></canvas><div><h3>${m.name}</h3><p>${m.desc}</p><ul>${m.feat.map((f) => `<li>${f}</li>`).join('')}</ul></div></div>
       <div class="advice"><b>LOADOUT ADVICE</b> — ${m.rec}</div>
       <div class="sec">Theatre</div><div class="maps" id="mMaps"></div>
-      <div class="sec">Options</div><div class="optgrid">${grp('Difficulty', 'difficulty', [[0, 'Rookie'], [1, 'Veteran'], [2, 'Ace']], c.mode === 'duel' ? 'Duel is always Ace' : c.mode === 'survival' ? 'Survival escalates on its own' : '')}${grp('Team size', 'size', [[2, '2v2'], [4, '4v4'], [6, '6v6']], c.mode === 'duel' || c.mode === 'survival' ? 'Not used in this mission' : '')}${grp('Respawn', 'respawn', [[true, 'On'], [false, 'Off']], c.mode === 'duel' ? 'Always on' : c.mode === 'survival' ? 'One life' : '')}${grp('Time', 'time', [[8, '8 min'], [15, '15 min'], [25, '25 min']])}</div>`;
+      <div class="sec">Options</div><div class="optgrid">${grp('Difficulty', 'difficulty', [[0, 'Rookie'], [1, 'Veteran'], [2, 'Ace']], c.mode === 'duel' ? 'Duel is always Ace' : c.mode === 'survival' ? 'Survival escalates on its own' : '')}${grp('Team size', 'size', [[2, '2v2'], [4, '4v4'], [6, '6v6']], c.mode === 'duel' || c.mode === 'survival' || m.solo ? 'Not used in this mission' : '')}${grp('Respawn', 'respawn', [[true, 'On'], [false, 'Off']], c.mode === 'duel' ? 'Always on' : c.mode === 'survival' || m.solo ? 'One life' : '')}${grp('Time', 'time', [[8, '8 min'], [15, '15 min'], [25, '25 min']])}</div>`;
     m.art(B.querySelector('canvas').getContext('2d'), 360, 190);
     const mm = el('mMaps');
     for (const id of ['desert', 'mountains']) {
@@ -188,11 +188,14 @@ class UI {
   }
   refreshLoadout() { const { G, c } = this.loState(); G.setPreview(c.ac); Settings.saveCfg(c); this.buildLoadout(true); }
   buildLoadout(keepPreview) {
-    const { G, c, def, lo } = this.loState(); if (this.mirror === undefined) this.mirror = true;
+    let { G, c, def, lo } = this.loState(); if (this.mirror === undefined) this.mirror = true;
+    const M = MODES[c.mode] || MODES.bvr; let auto = '';
+    if (!keepPreview && M.ag && !Object.values(lo.st).some((id) => WEAPONS[id] && WEAPONS[id].type === 'ag')) {
+      const i = def.loadouts.findIndex((l) => l.ag); if (i >= 0) { c.loads[c.ac] = { ...presetLoadout(def, i), fuel: lo.fuel ?? 1 }; c.loadout = i; lo = c.loads[c.ac]; auto = ` <span style="color:#ffd27a">• "${def.loadouts[i].name}" preset loaded for this strike mission.</span>`; }
+    }
     if (!keepPreview) G.setPreview(c.ac);
-    const M = MODES[c.mode] || MODES.bvr;
     el('loStep').textContent = 'Step 2 of 2 — ' + M.name + ' • ' + MAPS[c.map].name;
-    el('loAdvice').innerHTML = `<b>${M.name.toUpperCase()}</b> — ${M.rec}`;
+    el('loAdvice').innerHTML = `<b>${M.name.toUpperCase()}</b> — ${M.rec}${auto}`;
     // aircraft strip
     const strip = el('loAc'); strip.innerHTML = '';
     for (const id of [...BLUE_ROSTER, ...RED_ROSTER]) {
@@ -206,8 +209,9 @@ class UI {
     const sel = info.find((o) => o.k === this.loSel);
     const side = (h) => (h.pos.x > 0.05 ? 'R ' : h.pos.x < -0.05 ? 'L ' : '');
     const wn = (id) => (id ? WEAPONS[id].name : 'Empty');
-    const tag = (w) => `<span class="tag ${w.type}">${{ ir: 'IR', sarh: 'SARH', arh: 'ARH', tank: 'TANK', gunpod: 'GUN' }[w.type]}</span>`;
-    const desc = (w) => w.type === 'tank' ? `${w.fuel} kg fuel • ${w.mass} kg empty • drag & RCS penalty` : w.type === 'gunpod' ? `${WEAPONS[w.gun].name} • ${WEAPONS[w.gun].ammo} rds • replaces internal gun` : `${Math.round(w.range / 1000)} km • ${w.maxG}G • ${w.type === 'ir' ? (w.aspect === 'all' ? 'all-aspect' : 'rear-aspect') + ', ' + w.gimbal + '° seeker' : w.type === 'arh' ? 'active at ' + Math.round(w.active / 1000) + ' km, fire & forget' : 'needs radar lock to impact'}`;
+    const tag = (w) => `<span class="tag ${w.type}">${w.type === 'ag' ? AG_LABEL[w.ag] : { ir: 'IR', sarh: 'SARH', arh: 'ARH', tank: 'TANK', gunpod: 'GUN' }[w.type]}</span>`;
+    const agDesc = (w) => ({ bomb: `unguided • ${w.dmg} dmg, ${w.blast} m blast • CCIP release`, lgb: `laser-guided • glides ~${Math.round(w.range / 1000)} km • keep target in view until impact`, gps: `GPS-guided • ~${Math.round(w.range / 1000)} km • fire & forget on fixed targets`, agm: `TV/IR missile • ${Math.round(w.range / 1000)} km • fire & forget on designated target`, arm: `anti-radiation • ${Math.round(w.range / 1000)} km • homes on SAM/AAA radars`, rkt: `${w.rockets} rockets • ${w.rocket ? WEAPONS[w.rocket].dmg : 0} dmg each • CCIP salvos of 4` })[w.ag];
+    const desc = (w) => w.type === 'ag' ? agDesc(w) : w.type === 'tank' ? `${w.fuel} kg fuel • ${w.mass} kg empty • drag & RCS penalty` : w.type === 'gunpod' ? `${WEAPONS[w.gun].name} • ${WEAPONS[w.gun].ammo} rds • replaces internal gun` : `${Math.round(w.range / 1000)} km • ${w.maxG}G • ${w.type === 'ir' ? (w.aspect === 'all' ? 'all-aspect' : 'rear-aspect') + ', ' + w.gimbal + '° seeker' : w.type === 'arh' ? 'active at ' + Math.round(w.active / 1000) + ' km, fire & forget' : 'needs radar lock to impact'}`;
     let h = `<h4>Presets</h4><div class="presets">${def.loadouts.map((l, i) => `<button class="sbtn ${lo.name === l.name ? 'sel' : ''}" data-p="${i}">${l.name}</button>`).join('')}<button class="sbtn" data-p="clear">Clear</button></div>`;
     h += `<h4>Internal fuel</h4><div class="frow"><input type="range" id="loFuel" min="25" max="100" step="5" value="${Math.round((lo.fuel ?? 1) * 100)}"><b id="loFuelV">${Math.round((lo.fuel ?? 1) * 100)}%</b></div>`;
     h += `<h4 style="display:flex;justify-content:space-between">Stations <label style="letter-spacing:.1em;cursor:pointer"><input type="checkbox" id="loMirror" ${this.mirror ? 'checked' : ''}> mirror pairs</label></h4>`;
@@ -263,7 +267,7 @@ class UI {
     h += row('Detected by a typical radar at', '~' + Math.round(S.detect / 1000) + ' km');
     h += row('Drag increase', '+' + Math.round(S.dragPct) + '%', S.dragPct > 25 ? 'warn' : '') + bar(S.dragPct / 80, S.dragPct > 25);
     h += `<h4 style="margin-top:14px">Weapons</h4>`;
-    h += row('[1] IR missiles', S.msl[1]) + row('[2] Medium-range', S.msl[2]) + row('[3] Long-range', S.msl[3]) + row('Gun', gun ? `${gun.name} • ${gun.ammo} rds` : '—') + row('Countermeasures', def.cms + ' flares / chaff');
+    h += row('[1] IR missiles', S.msl[1]) + row('[2] Medium-range', S.msl[2]) + row('[3] Long-range', S.msl[3]) + row('[4] Air-to-ground', S.msl[4]) + row('Gun', gun ? `${gun.name} • ${gun.ammo} rds` : '—') + row('Countermeasures', def.cms + ' flares / chaff');
     el('loRight').innerHTML = h;
   }
   placeMarks() {
@@ -320,7 +324,7 @@ class UI {
   buildHelp() {
     const k = this.game.settings.keys;
     const rows = [['Pitch', keyName(k.pitchDown) + ' / ' + keyName(k.pitchUp)], ['Roll', keyName(k.rollLeft) + ' / ' + keyName(k.rollRight)], ['Yaw', keyName(k.yawLeft) + ' / ' + keyName(k.yawRight)], ['Throttle', keyName(k.thrUp) + ' / ' + keyName(k.thrDown)],
-      ['Cannon', keyName(k.gun)], ['Missile', 'LMB / ' + keyName(k.missile)], ['Weapon select', '1 / 2 / 3'], ['Lock / cycle target', keyName(k.lock)], ['Countermeasures', keyName(k.cm)], ['Jettison tanks', keyName(k.jettison)], ['Camera', keyName(k.camera) + ' • RMB look'],
+      ['Cannon', keyName(k.gun)], ['Missile', 'LMB / ' + keyName(k.missile)], ['Weapon select (A/A)', keyName(k.wpn1) + ' / ' + keyName(k.wpn2) + ' / ' + keyName(k.wpn3)], ['Air-to-ground / next type', keyName(k.wpn4)], ['Designate ground target', keyName(k.lock) + ' (in A/G)'], ['Lock / cycle target', keyName(k.lock)], ['Countermeasures', keyName(k.cm)], ['Jettison tanks', keyName(k.jettison)], ['Camera', keyName(k.camera) + ' • RMB look'],
       ['Gear / Flaps / Brake', keyName(k.gear) + ' / ' + keyName(k.flaps) + ' / ' + keyName(k.brake)], ['Radar range / power', keyName(k.radarRange) + ' / ' + keyName(k.radarPower)], ['Wing sweep (F-14)', keyName(k.sweep)]];
     el('helpGrid').innerHTML = rows.map(([a, b]) => `<span>${a}</span><b>${b}</b>`).join('');
   }

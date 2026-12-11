@@ -401,7 +401,9 @@ MK.storeMesh = function (w) {
   let c = MK.storeCache[w.id];
   if (!c) {
     const L = w.L, r = w.d / 2, pts = [];
-    if (w.type === 'gunpod') {
+    if (w.pod) {
+      pts.push([0.01, L / 2 - 0.02], [r * 0.82, L / 2 - 0.02], [r * 0.96, L / 2 - 0.08], [r, L / 2 - 0.2], [r, -L / 2 + 0.3], [r * 0.86, -L / 2 + 0.05], [r * 0.4, -L / 2], [0.01, -L / 2]);
+    } else if (w.type === 'gunpod') {
       pts.push([0.02, L / 2 + 0.25], [0.05, L / 2 + 0.25], [0.06, L / 2 - 0.02], [r * 0.7, L / 2 - 0.1], [r, L / 2 - 0.5], [r, -L / 2 + 0.3], [r * 0.7, -L / 2], [0.01, -L / 2]);
     } else {
       const N = 9; for (let i = 0; i <= N; i++) { const t = i / N; pts.push([Math.max(0.01, r * Math.sqrt(1 - Math.pow(1 - t, 2.2))), L / 2 - t * L * 0.32]); }
@@ -410,10 +412,13 @@ MK.storeMesh = function (w) {
     const geo = new THREE.LatheGeometry(pts.map(([a, b]) => new THREE.Vector2(a, b)), 20); geo.rotateX(-Math.PI / 2);
     const fins = [];
     if (w.fins) for (let i = 0; i < w.fins; i++) { const f = new THREE.BoxGeometry(0.02, r * 0.9, L * 0.14); f.translate(0, r * 0.95, L / 2 - L * 0.1); f.rotateZ(Math.PI + (i - 1) * (Math.PI * 2 / 3)); fins.push(f); }
-    const mat = new THREE.MeshStandardMaterial({ color: w.type === 'gunpod' ? 0x6b7064 : w.col, roughness: 0.55, metalness: 0.25 });
-    c = MK.storeCache[w.id] = { geo, fin: fins.length ? MK.merge(fins) : null, mat };
+    const mat = new THREE.MeshStandardMaterial({ color: w.pod ? (w.id === 'LAU-61' ? 0x5a6248 : 0x8a9086) : w.type === 'gunpod' ? 0x6b7064 : w.col, roughness: 0.55, metalness: 0.25 });
+    let face = null;
+    if (w.pod) { face = new THREE.CircleGeometry(r * 0.8, 18); face.rotateY(Math.PI); face.translate(0, 0, -L / 2 + 0.017); }
+    c = MK.storeCache[w.id] = { geo, fin: fins.length ? MK.merge(fins) : null, mat, face };
   }
   const g = new THREE.Group(), m = new THREE.Mesh(c.geo, c.mat); m.position.y = -w.d / 2; m.castShadow = true; g.add(m);
   if (c.fin) { const f = new THREE.Mesh(c.fin, c.mat); f.position.y = -w.d / 2; f.castShadow = true; g.add(f); }
+  if (c.face) { const f = new THREE.Mesh(c.face, MK.podFaceMat || (MK.podFaceMat = new THREE.MeshStandardMaterial({ color: 0x1a1c18, roughness: 0.9 }))); f.position.y = -w.d / 2; g.add(f); }
   return g;
 };

@@ -12,6 +12,15 @@ class Weapons {
     this.missiles = []; this.decoys = [];
   }
   // ---- guns ----
+  // generic shot (ground AAA): position p, unit direction d
+  shot(o, w, p, d, tracer) {
+    if (this.bn >= this.N) return;
+    const i = this.bn++, k = i * 3, sp = w.spread, a = rand(0, 6.283), m = Math.sqrt(Math.random()) * sp;
+    const r = _v3.set(-d.z, 0, d.x).normalize(), u = _v4.crossVectors(r, d);
+    const v = _v2.copy(d).addScaledVector(r, Math.cos(a) * m).addScaledVector(u, Math.sin(a) * m).normalize().multiplyScalar(w.vel);
+    this.bp[k] = p.x; this.bp[k + 1] = p.y; this.bp[k + 2] = p.z; this.bv[k] = v.x; this.bv[k + 1] = v.y; this.bv[k + 2] = v.z;
+    this.bt[i] = 0; this.bo[i] = o; this.bw[i] = w; this.btr[i] = tracer ? 1 : 0;
+  }
   bullet(o, w, tracer, age = 0) {
     if (this.bn >= this.N) return;
     const i = this.bn++, gp = o.model.info.gun;
@@ -68,7 +77,19 @@ class Weapons {
           dead = true; break;
         }
       }
-      if (!dead && b.y < T.height(b.x, b.z) + 0.5) { dead = true; if (g.camera.position.distanceToSquared(b) < 4e6 && Math.random() < 0.35) g.fx.groundImpact(b.clone(), false); }
+      const th = T.height(b.x, b.z);
+      if (!dead && g.ground.length && b.y < th + 30) {
+        for (const u of g.ground) {
+          if (!u.alive || u.team === o.team) continue;
+          const dx = b.x - u.pos.x, dy = b.y - u.pos.y, dz = b.z - u.pos.z;
+          if (dx * dx + dy * dy + dz * dz > u.r * u.r) continue;
+          u.damage(w.dmg * rand(0.8, 1.2), b, o, 'gun', w.name.split(' ')[0]); o.stats.hits++;
+          if (g.camera.position.distanceToSquared(b) < 9e6) g.fx.sparks(b.clone(), new V3(), 5);
+          if (o.isPlayer) g.hud.hitMarker();
+          dead = true; break;
+        }
+      }
+      if (!dead && b.y < th + 0.5) { dead = true; if (g.camera.position.distanceToSquared(b) < 4e6 && Math.random() < 0.35) g.fx.groundImpact(b.clone(), false); }
       if (dead) { this.killBullet(i); i--; continue; }
       P[k] = b.x; P[k + 1] = b.y; P[k + 2] = b.z;
       if (this.btr[i]) {
@@ -94,9 +115,10 @@ class Weapons {
       launchR: target ? owner.pos.distanceTo(target.pos) : 0, id: ++ENT_ID, team: owner.team, warned: false,
     };
     if (eject) m.vel.addScaledVector(_v1.set(0, -1, 0).applyQuaternion(owner.quat), 9);
-    if (!target && w.type !== 'sarh') m.maddog = true;
+    if (!target && w.type !== 'sarh' && w.type !== 'ag') m.maddog = true;
+    if (w.type === 'ag') { m.active = false; m.aim = target ? target.pos.clone() : null; if (w.ag === 'rkt' || w.ag === 'bomb') m.target = null; }
     this.missiles.push(m);
-    if (owner.isPlayer) AUDIO.missileLaunch(); else { const d = g.camera.position.distanceTo(pos); if (d < 3000) AUDIO.burst({ f0: 1800, f1: 300, dur: 1.2, vol: 0.5 / (1 + d / 300), att: 0.05 }); }
+    if (owner.isPlayer) { if (w.type === 'ag' && w.ag !== 'agm' && w.ag !== 'arm') { if (w.ag !== 'rkt') AUDIO.tone(85, 0.15, 0.35, 'triangle'); else AUDIO.burst({ f0: 2400, f1: 600, dur: 0.35, vol: 0.25, att: 0.01 }); } else AUDIO.missileLaunch(); } else { const d = g.camera.position.distanceTo(pos); if (d < 3000) AUDIO.burst({ f0: 1800, f1: 300, dur: 1.2, vol: 0.5 / (1 + d / 300), att: 0.05 }); }
     g.onMissileLaunch(m);
     return m;
   }
@@ -153,6 +175,23 @@ class Weapons {
     if (m.lastKnown) { m.lastKnown.addScaledVector(m.lastKnownV, dt); return { p: m.lastKnown, v: m.lastKnownV }; }
     return null;
   }
+  agGuidance(m, dt) {
+    const w = m.w, t = m.target, g = this.game;
+    if (w.ag === 'bomb' || w.ag === 'rkt' || (!t && !m.aim)) return null;
+    if (w.ag === 'gps') return m.aim ? { p: m.aim, v: _v4.set(0, 0, 0) } : null;
+    if (w.ag === 'lgb') {
+      m.lzT = (m.lzT || 0) - dt;
+      if (m.lzT <= 0) { m.lzT = 0.25; const o = m.owner; m.laser = !!(t && o.alive && t.alive !== false && o.pos.distanceTo(t.pos) < 20000 && !Sensors.terrainMasked(g.world.terrain, o.pos, _v1.copy(t.pos).setY(t.pos.y + 3))); }
+      if (m.laser) { m.aim = t.pos.clone(); return { p: t.pos, v: t.vel || _v4.set(0, 0, 0) }; }
+      return null;
+    }
+    if (m.lost) return null;
+    if (t && t.alive) {
+      if (w.ag === 'agm' && !this.seekerCanSee(m, t.pos)) { m.lost = true; return null; }
+      m.aim = t.pos.clone(); return { p: t.pos, v: t.vel || _v4.set(0, 0, 0) };
+    }
+    return m.aim ? { p: m.aim, v: _v4.set(0, 0, 0) } : null;
+  }
   stepMissile(m, dt, lag = 0) {
     const g = this.game, w = m.w;
     m.t += dt;
@@ -167,7 +206,8 @@ class Weapons {
       for (const a of g.aircraft) { if (!a.alive || a.team === m.team) continue; const d = a.pos.distanceTo(m.pos); if (d < bd && this.seekerCanSee(m, a.pos)) { best = a; bd = d; } }
       if (best) { m.target = best; m.active = true; m.lastKnown = best.pos.clone(); }
     }
-    const gt = m.t > m.ignite + 0.15 ? this.guidanceTarget(m, dt) : null;
+    const ag = w.type === 'ag';
+    const gt = m.t > m.ignite + 0.15 ? (ag ? this.agGuidance(m, dt) : this.guidanceTarget(m, dt)) : null;
     const acc = new V3();
     if (gt) {
       const R = _v1.copy(gt.p).sub(m.pos), r = R.length();
@@ -179,25 +219,25 @@ class Weapons {
       // add slight pure-pursuit bias when far off-axis
       const off = 1 - fwd.dot(Rh); acc.addScaledVector(_v4.copy(Rh).sub(fwd), off * V * 2.5);
       // loft for long shots
-      if (w.type !== 'ir' && r > 14000 && m.t < 10 && !m.active) acc.y += Math.min(r / 40000, 1) * 30 * smooth(1, 3, m.t);
-      acc.y += G0 * 0.9;
+      if (w.type !== 'ir' && (!ag || w.ag === 'arm') && r > 14000 && m.t < 10 && !m.active) acc.y += Math.min(r / 40000, 1) * 30 * smooth(1, 3, m.t);
+      acc.y += G0 * (ag && !w.burn ? 0.75 : 0.9);
       // remove component along velocity
       const vh = _v4.copy(m.vel).divideScalar(V); acc.addScaledVector(vh, -acc.dot(vh));
     }
     const gmax = w.maxG * G0 * clamp(rr * V * V / (650 * 650), 0.08, 1) * (m.t < m.ignite + 0.4 ? 0.3 : 1);
     if (acc.length() > gmax) acc.setLength(gmax);
-    const dragA = 0.000062 * rr * V * V + acc.length() * 0.055 * (1 - rr * 0.3);
+    const dragA = 0.000062 * rr * V * V + acc.length() * (ag && !w.burn ? 0.3 : 0.055) * (1 - rr * 0.3);
     const vh = _v4.copy(m.vel).divideScalar(V);
     m.vel.addScaledVector(vh, (thrust - dragA) * dt).addScaledVector(acc, dt);
     m.vel.y -= G0 * dt;
-    if (m.vel.length() > w.speed * 1.25) m.vel.setLength(w.speed * 1.25);
+    if (w.speed && m.vel.length() > w.speed * 1.25) m.vel.setLength(w.speed * 1.25);
     const prev = _v1.copy(m.pos);
     m.pos.addScaledVector(m.vel, dt);
     // orient along velocity
     if (m.t > m.ignite * 0.6) { const tq = _q1.setFromUnitVectors(_v2.set(0, 0, -1), _v4.copy(m.vel).normalize()); m.quat.slerp(tq, Math.min(1, dt * 25)); }
     // proximity fuse
     const arm = m.t > 0.8;
-    if (arm) {
+    if (arm && !ag) {
       for (const a of g.aircraft) {
         if (!a.alive || a === m.owner || (a.team === m.team && a !== m.target)) continue;
         const rv = _v2.copy(m.vel).sub(a.vel).multiplyScalar(dt), o = _v3.copy(prev).sub(a.pos).addScaledVector(a.vel, lag + dt);
@@ -208,8 +248,11 @@ class Weapons {
     }
     // ground / end of life
     const gh = g.world.terrain.height(m.pos.x, m.pos.z);
+    if (g.ground.length && m.pos.y < gh + 40 && m.t > 0.3) {
+      for (const u of g.ground) { if (!u.alive || u.team === m.team) continue; const R = u.r + (u === m.target ? 2.5 : 0.8); if (_v2.copy(m.pos).sub(u.pos).lengthSq() < R * R) { this.detonate(m, u, true); return; } }
+    }
     if (m.pos.y < gh + 1) { m.pos.y = gh + 1; this.detonate(m, null, true); return; }
-    if (m.t > w.life || (m.t > m.ignite + w.burn + 2 && V < 220)) { this.detonate(m, null); return; }
+    if (m.t > w.life || (!ag && m.t > m.ignite + w.burn + 2 && V < 220)) { this.detonate(m, null); return; }
     if (m.decoyed && m.pos.distanceTo(m.decoyed.pos) < 15) { this.detonate(m, null); return; }
   }
   detonate(m, hit, ground) {
@@ -224,8 +267,14 @@ class Weapons {
         if (m.owner.isPlayer && a.team !== m.team) g.hud.hitMarker(true);
       }
     }
+    for (const u of g.ground) {
+      if (!u.alive) continue;
+      const d = Math.max(0, u.pos.distanceTo(m.pos) - u.r * 0.6), R = w.blast * 1.6;
+      if (d < R || u === hit) { const f = u === hit ? 1 : clamp(1 - d / R, 0, 1); u.damage(w.dmg * (0.25 + 0.75 * f * f) * rand(0.85, 1.15), m.pos, m.owner, 'blast', w.name); if (m.owner.isPlayer && u.team !== m.team) g.hud.hitMarker(f > 0.5); }
+    }
     const cd = g.camera.position.distanceTo(m.pos);
-    if (ground) { g.fx.explosion(m.pos, 0.5); g.fx.groundImpact(m.pos, true); } else g.fx.explosion(m.pos, hit ? 0.75 : 0.45, m.vel.clone().multiplyScalar(0.5));
+    if (ground && w.type === 'ag') { const big = clamp(w.dmg / 220, 0.5, 2.2); g.fx.explosion(m.pos, big); g.fx.groundImpact(m.pos, true); if (big > 1) { g.fx.explosion(m.pos.clone().add(_v1.set(0, 6, 0)), big * 0.7); AUDIO.explosion(cd * 0.6); } }
+    else if (ground) { g.fx.explosion(m.pos, 0.5); g.fx.groundImpact(m.pos, true); } else g.fx.explosion(m.pos, hit ? 0.75 : 0.45, m.vel.clone().multiplyScalar(0.5));
     AUDIO.explosion(cd);
     this.removeMissile(m);
   }

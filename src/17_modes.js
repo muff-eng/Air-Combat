@@ -35,6 +35,20 @@ function modeArt(kind) {
       jet(180, 100, -1.57, '#5aa8ff');
       for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, r = 70 + (i % 3) * 18; jet(180 + Math.cos(a) * r * 1.6, 100 + Math.sin(a) * r * 0.75, a + Math.PI, `rgba(255,106,90,${0.35 + (i % 3) * 0.3})`); }
       g.fillStyle = '#ff9a8f'; g.font = 'bold 12px monospace'; g.fillText('WAVE ∞', 150, 180);
+    } else if (kind === 'convoy') {
+      g.strokeStyle = 'rgba(210,190,140,.5)'; g.lineWidth = 6; g.beginPath(); g.moveTo(20, 160); g.bezierCurveTo(120, 120, 220, 150, 340, 70); g.stroke(); g.lineWidth = 1;
+      for (let i = 0; i < 7; i++) { const t = 0.25 + i * 0.07, x = 20 + t * 320, y = 160 - t * 90 + Math.sin(t * 6) * 6; g.fillStyle = i === 3 ? '#ff9a6a' : '#d9b48a'; g.fillRect(x - 5, y - 3, 10, 6); }
+      jet(120, 50, 0.5, '#5aa8ff'); g.strokeStyle = '#ffd040'; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(128, 56); g.lineTo(150, 128); g.stroke(); g.setLineDash([]);
+      g.fillStyle = '#ffd27a'; g.font = 'bold 12px monospace'; g.fillText('SOLO', 300, 175);
+    } else if (kind === 'strike') {
+      g.strokeStyle = 'rgba(255,106,90,.45)'; for (const r of [40, 70]) { g.beginPath(); g.arc(250, 100, r, 0, 7); g.stroke(); }
+      g.fillStyle = '#ff6a5a'; g.fillRect(244, 94, 12, 12); g.fillStyle = '#ffd040'; g.beginPath(); g.moveTo(320, 60); g.lineTo(330, 70); g.lineTo(320, 80); g.lineTo(310, 70); g.fill();
+      g.strokeStyle = '#ffd040'; g.setLineDash([5, 5]); g.beginPath(); g.moveTo(30, 170); g.quadraticCurveTo(150, 170, 318, 72); g.stroke(); g.setLineDash([]);
+      jet(110, 160, -0.35, '#5aa8ff'); g.fillStyle = '#ffd27a'; g.font = 'bold 12px monospace'; g.fillText('SEAD + STRIKE', 20, 24);
+    } else if (kind === 'bombers') {
+      for (let i = 0; i < 4; i++) { g.save(); g.translate(260 - i * 22, 50 + i * 26); g.rotate(Math.PI * 0.85); g.fillStyle = '#ff8a7a'; g.fillRect(-14, -3, 28, 6); g.fillRect(-3, -16, 6, 32); g.restore(); }
+      jet(90, 120, -0.4, '#5aa8ff'); g.strokeStyle = '#fff'; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(100, 115); g.lineTo(230, 80); g.stroke(); g.setLineDash([]);
+      g.fillStyle = '#ffd27a'; g.font = 'bold 12px monospace'; g.fillText('SOLO', 300, 175);
     } else {
       g.strokeStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(180, 95, 90, 55, 0.3, 0, 7); g.stroke();
       jet(270, 95, 1.6, '#5aa8ff'); jet(92, 98, -1.5, '#ff6a5a');
@@ -42,6 +56,21 @@ function modeArt(kind) {
     }
   };
 }
+
+// find flat ground above water near (x, z)
+function findGround(G, x, z, r = 2000, tries = 40) {
+  const T = G.world.terrain, wl = (G.world.def.water || -1e9) + 15;
+  let best = null, bs = Infinity;
+  for (let i = 0; i < tries; i++) {
+    const px = clamp(x + (i ? rand(-r, r) : 0), -44000, 44000), pz = clamp(z + (i ? rand(-r, r) : 0), -44000, 44000), h = T.height(px, pz);
+    if (h < wl) continue;
+    const sl = Math.abs(T.height(px + 25, pz) - h) + Math.abs(T.height(px, pz + 25) - h) + Math.abs(T.height(px - 25, pz) - h) + Math.abs(T.height(px, pz - 25) - h);
+    const sc = sl + Math.hypot(px - x, pz - z) * 0.002; if (sc < bs) { bs = sc; best = new V3(px, h, pz); }
+    if (sl < 6 && i > 3) break;
+  }
+  return best || new V3(x, T.height(x, z), z);
+}
+const soloCheck = (G) => (!G.player.alive && G.player.crashed ? { win: false, title: 'MISSION FAILED', sub: 'You were shot down' } : null);
 
 const MODES = {
   bvr: {
@@ -347,4 +376,151 @@ const MODES = {
     },
   },
 };
-const MISSION_ORDER = ['bvr', 'dogfight', 'intercept', 'escort', 'awacs', 'duel', 'survival'];
+Object.assign(MODES, {
+  convoy: {
+    name: 'Convoy Hunt', art: modeArt('convoy'), awacs: false, solo: true, ag: true, noAIRespawn: true, noPlayerRespawn: true,
+    desc: 'An enemy supply convoy is moving to reinforce the front. You are alone: find it, stop it, and get out before enemy fighters respond. The convoy is escorted by mobile AAA and an IR SAM.',
+    feat: ['Solo ground attack, one life', 'Moving convoy of 10 vehicles with AAA & IR SAM escort', 'Destroy 7 vehicles before the convoy escapes', 'Enemy fighters respond after a few minutes'],
+    brief: 'Destroy the convoy before it reaches its destination. Watch for AAA and SAMs.',
+    rec: 'Bombs, rockets or Mavericks plus a pair of IR missiles for the fighters that will come. Kill the AAA and SAM vehicles first — or stay above 3 km.',
+    area: { r: 60000 },
+    setup(G) {
+      const pt = G.player.team, ot = other(pt), s = pt === 'blue' ? -1 : 1, T = G.world.terrain, wl = (G.world.def.water || -1e9) + 15;
+      let A, B, ok = false;
+      for (let k = 0; k < 30 && !ok; k++) {
+        const z = s * rand(8000, 22000), x0 = rand(-16000, -8000), ang = rand(-0.35, 0.35);
+        A = new V3(x0, 0, z); B = new V3(x0 + Math.cos(ang) * 11000, 0, z + Math.sin(ang) * 11000); if (Math.random() < 0.5) [A, B] = [B, A];
+        ok = true; for (let i = 0; i <= 40; i++) { const q = A.clone().lerp(B, i / 40); if (T.height(q.x, q.z) < wl) { ok = false; break; } }
+      }
+      const dir = B.clone().sub(A).setY(0).normalize(), hdg = Math.atan2(dir.x, -dir.z);
+      G.convoyEnd = B.clone(); G.convoyEnd.y = T.height(B.x, B.z); G.escaped = 0; G.convoy = []; G.center = A.clone().lerp(B, 0.5); G.killLimit = 0; G.cap = 0;
+      const types = ['aaa', 'truck', 'truck', 'apc', 'truck', 'sam_ir', 'truck', 'tank', 'truck', 'aaa'];
+      types.forEach((t, i) => { const p = A.clone().addScaledVector(dir, -i * 55); const u = new GroundUnit(G, t, ot, p, hdg, { path: [B], speed: 11, callsign: 'Convoy ' + (i + 1) }); G.ground.push(u); G.convoy.push(u); });
+      G.objectives = [{ pos: G.convoyEnd, name: 'CONVOY DESTINATION' }];
+      const start = A.clone().addScaledVector(dir, -2000).add(new V3(-dir.z, 0, dir.x).multiplyScalar(rand(-1, 1) > 0 ? 26000 : -26000));
+      start.y = Math.max(T.height(start.x, start.z) + 2500, 4500);
+      G.player.spawn(start, Math.atan2(A.x - start.x, -(A.z - start.z)), 230);
+    },
+    spawnPoint(G, team) { return { pos: G.center.clone().setY(6000), heading: 0, speed: 240 }; },
+    patrol(G) { const c = G.convoy.find((u) => u.alive) || { pos: G.center }; return c.pos.clone().setY(4500); },
+    update(G, dt) {
+      for (const u of G.convoy) if (u.alive && !u.escaped && u.pi >= 1) { u.escaped = true; G.escaped++; u.alive = false; u.remove(); G.hud.message('A VEHICLE REACHED THE DESTINATION (' + G.escaped + ')', '#ff8a7a', 3, true); }
+      if (G.cap === 0 && (G.matchTime > 170 || G.groundKills >= 4)) {
+        G.cap = 1; const ot = other(G.player.team), c = G.center, n = G.cfg.difficulty >= 2 ? 3 : 2;
+        for (let i = 0; i < n; i++) { const a = rand(0, 6.28), p = new V3(clamp(c.x + Math.cos(a) * 30000, -44000, 44000), 7000, clamp(c.z + Math.sin(a) * 30000, -44000, 44000)); G.addAI(ot, pick(roster(ot).slice(1)), { pos: p, heading: Math.atan2(c.x - p.x, -(c.z - p.z)), speed: 260 }, { noRespawn: true, patrol: c.clone().setY(5000) }); }
+        G.hud.message(`ENEMY FIGHTERS RESPONDING (${n})`, '#ffd070', 4, true); AUDIO.tone(880, 0.15, 0.15, 'square');
+      }
+    },
+    onGround(G, u) { if (G.convoy.includes(u) && !G.convoyHit) { G.convoyHit = true; for (const v of G.convoy) v.speed = 15; G.hud.message('CONVOY IS SPEEDING UP', '#ffd070', 2.5); } },
+    killed(G) { return G.convoy.filter((u) => !u.alive && !u.escaped).length; },
+    hud(G) { const live = G.convoy.filter((u) => u.alive), lead = live[0]; return { left: 'KILLS ' + this.killed(G) + '/7', mid: G.clock(), right: 'ESCAPED ' + G.escaped, sub: live.length ? `Convoy ${live.length} vehicles • ${G.units().dist(lead.pos.distanceTo(G.convoyEnd))} from destination` : 'Convoy destroyed' }; },
+    score(G) { return Math.round(this.killed(G) * 120 + G.player.stats.kills * 150 - G.escaped * 150 + Math.max(0, 900 - G.matchTime)); },
+    extra(G) { return `MISSION SCORE <b style="color:#ffd27a">${this.score(G)}</b> &nbsp; • &nbsp; Vehicles destroyed ${this.killed(G)}/10 &nbsp; • &nbsp; Escaped ${G.escaped} &nbsp; • &nbsp; Air kills ${G.player.stats.kills}`; },
+    check(G) {
+      const k = this.killed(G), left = G.convoy.filter((u) => u.alive).length;
+      if (k >= 7) { G.doneAt = G.doneAt ?? G.matchTime; if (G.matchTime - G.doneAt > 3 || !left) return { win: true, title: 'MISSION COMPLETE', sub: `Convoy stopped — ${k} vehicles destroyed` }; }
+      if (k + left < 7) return { win: false, title: 'MISSION FAILED', sub: 'Too much of the convoy got through' };
+      if (G.matchTime > G.cfg.time * 60) return { win: k >= 7, title: 'TIME UP', sub: `${k} vehicles destroyed` };
+      return soloCheck(G);
+    },
+  },
+  strike: {
+    name: 'Deep Strike', art: modeArt('strike'), awacs: false, solo: true, ag: true, noAIRespawn: true, noPlayerRespawn: true,
+    desc: 'Fly alone into a defended enemy rear area. A radar-guided SAM site covers the approach to a command bunker and two fuel depots ringed by AAA. Suppress the defences or sneak past them, destroy all three targets, and survive.',
+    feat: ['Solo SEAD and precision strike, one life', 'SA-6 radar SAM site, AAA and an IR SAM', 'Three hardened primary targets', 'Fighters scramble once you are detected near the target'],
+    brief: 'Destroy the command bunker and both fuel depots. SAM site destruction is a bonus.',
+    rec: 'Anti-radiation missiles for the SAM radar, guided bombs for the bunker. Fly low to stay under the radar, or high to stay above the guns. Keep two missiles for the CAP.',
+    area: { r: 62000 },
+    setup(G) {
+      const pt = G.player.team, ot = other(pt), s = pt === 'blue' ? -1 : 1, T = G.world.terrain;
+      const tc = findGround(G, rand(-12000, 12000), s * rand(18000, 24000), 4000);
+      G.center = tc.clone(); G.killLimit = 0; G.cap = 0;
+      const bunker = new GroundUnit(G, 'bunker', ot, findGround(G, tc.x, tc.z, 300), rand(0, 6.28), { objective: true, objName: 'BUNKER' });
+      const d1 = new GroundUnit(G, 'depot', ot, findGround(G, tc.x + 900, tc.z + rand(-400, 400), 300), 0, { objective: true, objName: 'DEPOT A' });
+      const d2 = new GroundUnit(G, 'depot', ot, findGround(G, tc.x - 900, tc.z + rand(-400, 400), 300), 0, { objective: true, objName: 'DEPOT B' });
+      G.primaries = [bunker, d1, d2]; G.ground.push(bunker, d1, d2);
+      G.objectives = G.primaries.map((u) => ({ pos: u.pos, name: u.objName, unit: u }));
+      for (let i = 0; i < 4; i++) { const a = i / 4 * 6.28 + 0.4; G.ground.push(new GroundUnit(G, 'aaa', ot, findGround(G, tc.x + Math.cos(a) * 650, tc.z + Math.sin(a) * 650, 250), rand(0, 6.28))); }
+      G.ground.push(new GroundUnit(G, 'sam_ir', ot, findGround(G, tc.x + rand(-500, 500), tc.z - s * 700, 300), rand(0, 6.28)));
+      for (let i = 0; i < 4; i++) G.ground.push(new GroundUnit(G, i % 2 ? 'truck' : 'apc', ot, findGround(G, tc.x + rand(-600, 600), tc.z + rand(-600, 600), 200), rand(0, 6.28)));
+      // SAM site on the ingress axis + early warning radar
+      const sc = findGround(G, tc.x + rand(-3000, 3000), tc.z - s * 7000, 2500); G.samSite = makeSamSite(G, ot, sc, { launchers: G.cfg.difficulty >= 2 ? 4 : 3, aaa: 1 });
+      if (G.cfg.difficulty >= 1) { const s2 = findGround(G, tc.x + (Math.random() < 0.5 ? 9000 : -9000), tc.z - s * 2000, 2500); G.samSite2 = makeSamSite(G, ot, s2, { launchers: 2 }); }
+      G.ground.push(new GroundUnit(G, 'radar_ew', ot, findGround(G, tc.x, tc.z + s * 9000, 2000), 0));
+      const start = new V3(clamp(tc.x + rand(-8000, 8000), -40000, 40000), 0, clamp(tc.z - s * 45000, -45000, 45000)); start.y = Math.max(T.height(start.x, start.z) + 2000, 5500);
+      G.player.spawn(start, Math.atan2(tc.x - start.x, -(tc.z - start.z)), 240);
+    },
+    spawnPoint(G) { return { pos: G.center.clone().setY(6000), heading: 0, speed: 240 }; },
+    patrol(G) { return G.center.clone().setY(6000); },
+    update(G, dt) {
+      const p = G.player, d = Math.hypot(p.pos.x - G.center.x, p.pos.z - G.center.z);
+      for (const o of G.objectives) o.done = !o.unit.alive;
+      if (G.cap < 2 && ((G.cap === 0 && (d < 26000 || G.matchTime > 300 || G.groundKills >= 3)) || (G.cap === 1 && G.primaries.filter((u) => !u.alive).length >= 2))) {
+        G.cap++; const ot = other(p.team), n = G.cap === 1 ? 2 : 1 + (G.cfg.difficulty >= 2 ? 1 : 0);
+        for (let i = 0; i < n; i++) { const q = G.center.clone().add(new V3(rand(-9000, 9000), 0, (p.team === 'blue' ? -1 : 1) * 16000)); q.y = 6500; G.addAI(ot, pick(roster(ot)), { pos: q, heading: Math.atan2(p.pos.x - q.x, -(p.pos.z - q.z)), speed: 250 }, { noRespawn: true, patrol: G.center.clone().setY(6000) }); }
+        G.hud.message(G.cap === 1 ? `ENEMY CAP SCRAMBLING (${n})` : 'MORE FIGHTERS INBOUND', '#ffd070', 4, true); AUDIO.tone(880, 0.15, 0.15, 'square');
+      }
+    },
+    onGround(G, u) { if (G.primaries.includes(u)) { const left = G.primaries.filter((q) => q.alive).length; G.hud.message(left ? `${u.objName} DESTROYED — ${left} TARGET${left > 1 ? 'S' : ''} REMAINING` : 'ALL TARGETS DESTROYED — RTB', '#8fe08a', 3.5, true); } },
+    samDown(G) { return [G.samSite, G.samSite2].filter((s) => s && !s.radar.alive).length; },
+    hud(G) { const left = G.primaries.filter((u) => u.alive).length; return { left: 'TARGETS ' + (3 - left) + '/3', mid: G.clock(), right: 'SAM ' + this.samDown(G) + '/' + (G.samSite2 ? 2 : 1), sub: left ? 'Target area ' + G.units().dist(Math.hypot(G.player.pos.x - G.center.x, G.player.pos.z - G.center.z)) : 'Targets destroyed — egress' }; },
+    score(G) { return Math.round((3 - G.primaries.filter((u) => u.alive).length) * 400 + this.samDown(G) * 250 + G.player.stats.kills * 150 + G.groundKills * 25 + Math.max(0, 900 - G.matchTime)); },
+    extra(G) { return `MISSION SCORE <b style="color:#ffd27a">${this.score(G)}</b> &nbsp; • &nbsp; Targets ${3 - G.primaries.filter((u) => u.alive).length}/3 &nbsp; • &nbsp; SAM sites ${this.samDown(G)} &nbsp; • &nbsp; Ground kills ${G.groundKills} &nbsp; • &nbsp; Air kills ${G.player.stats.kills}`; },
+    check(G) {
+      if (!G.primaries.some((u) => u.alive)) { G.doneAt = G.doneAt ?? G.matchTime; if (G.matchTime - G.doneAt > 4) return { win: true, title: 'MISSION COMPLETE', sub: 'Command bunker and fuel depots destroyed' }; }
+      if (G.matchTime > G.cfg.time * 60) return { win: false, title: 'TIME UP', sub: `${3 - G.primaries.filter((u) => u.alive).length} of 3 targets destroyed` };
+      return soloCheck(G);
+    },
+  },
+  bombers: {
+    name: 'Bomber Intercept', art: modeArt('bombers'), awacs: true, solo: true, noAIRespawn: true, noPlayerRespawn: true,
+    desc: 'Two waves of heavy bombers with fighter escort are heading for your airbase. You are the only interceptor on alert. Every bomber must be stopped before it reaches its weapons-release point.',
+    feat: ['Solo interception, one life', 'Two bomber waves with escorts', 'Bombers are tough — plan your missiles', 'Two bombers reaching release point = failure'],
+    brief: 'Shoot down every bomber before it reaches the release line 20 km from base.',
+    rec: 'As many radar missiles as you can carry. Bombers need 2–3 hits; the escorts will try to drag you away.',
+    area: { r: 66000 },
+    setup(G) {
+      const pt = G.player.team, ot = other(pt), T = G.world.terrain;
+      const base = T.bases.find((b) => b.team === pt) || { x: 0, z: pt === 'blue' ? 35000 : -35000, y: 0 };
+      G.base = { pos: new V3(base.x, base.y, base.z), hp: 100, team: pt }; G.center = new V3(base.x * 0.5, 0, base.z * 0.4); G.killLimit = 0;
+      G.bombers = []; G.released = 0; G.wave = 0; G.waveT = 2;
+      G.objectives = [{ pos: G.base.pos, name: 'HOME BASE' }];
+      const s = pt === 'blue' ? -1 : 1;
+      G.player.spawn(new V3(base.x, Math.max(base.y + 3000, 6000), base.z + s * 8000), pt === 'blue' ? 0 : Math.PI, 250);
+    },
+    spawnWave(G) {
+      const pt = G.player.team, ot = other(pt), b = G.base.pos, s = pt === 'blue' ? -1 : 1, nb = G.wave === 0 ? 2 : 3, x0 = rand(-15000, 15000);
+      for (let i = 0; i < nb; i++) {
+        const p = new V3(clamp(x0 + (i - (nb - 1) / 2) * 1400, -44000, 44000), 8500 + i * 120, clamp(b.z + s * 62000, -46000, 46000) - s * (i % 2) * 900);
+        const a = G.addAI(ot, 'bomber', { pos: p, heading: Math.atan2(b.x - p.x, -(b.z - p.z)), speed: 230 }, { noRespawn: true, callsign: 'Bomber ' + (G.bombers.length + 1) });
+        a.isObjective = true; a.ai.waypoints = [new V3(b.x + (p.x - b.x) * 0.2, 8500, b.z + (p.z - b.z) * 0.2), b.clone().setY(8500)]; G.bombers.push(a);
+      }
+      const ne = G.wave === 0 ? 1 : 2 + (G.cfg.difficulty >= 2 ? 1 : 0);
+      for (let i = 0; i < ne; i++) G.addAI(ot, pick(roster(ot)), { pos: new V3(x0 + rand(-3000, 3000), 9500, clamp(b.z + s * 58000, -46000, 46000)), heading: s > 0 ? Math.PI : 0, speed: 250 }, { noRespawn: true, patrol: G.base.pos.clone().setY(8000) });
+      G.wave++; G.hud.message(`WAVE ${G.wave}/2: ${nb} BOMBERS, ${ne} ESCORT${ne > 1 ? 'S' : ''} INBOUND`, '#ffd070', 5, true); AUDIO.tone(880, 0.15, 0.15, 'square'); AUDIO.tone(660, 0.2, 0.15, 'square', null, 0.18);
+    },
+    spawnPoint(G) { return { pos: G.base.pos.clone().setY(6000), heading: 0, speed: 240 }; },
+    patrol(G) { const b = G.bombers.find((q) => q.alive); return (b ? b.pos : G.base.pos).clone().setY(8000); },
+    update(G, dt) {
+      G.waveT -= dt;
+      if (G.wave < 2 && (G.waveT <= 0 || (G.wave === 1 && !G.bombers.some((b) => b.alive && !b.done)))) { this.spawnWave(G); G.waveT = 210; }
+      for (const b of G.bombers) if (b.alive && !b.done && Math.hypot(b.pos.x - G.base.pos.x, b.pos.z - G.base.pos.z) < 20000) {
+        b.done = true; G.released++; G.hud.message(`${b.callsign.toUpperCase()} RELEASED ITS WEAPONS`, '#ff6a5a', 3.5, true);
+        b.ai.waypoints = [b.pos.clone().multiplyScalar(-1).setY(9000)]; b.ai.wpi = 0; b.exitT = 60;
+      }
+      for (const a of G.aircraft) if (a.exitT !== undefined && a.alive) { a.exitT -= dt; if (a.exitT <= 0) { a.alive = false; a.remove(); } }
+      // escorts hunt the interceptor
+      for (const a of G.aircraft) if (a.ai && a.team !== G.player.team && a.def.id !== 'bomber' && G.player.alive && a.pos.distanceTo(G.player.pos) < 30000) a.ai.forceTarget = G.player;
+    },
+    hud(G) { const live = G.bombers.filter((b) => b.alive && !b.done); const d = live.length ? Math.min(...live.map((b) => Math.hypot(b.pos.x - G.base.pos.x, b.pos.z - G.base.pos.z))) - 20000 : 0; return { left: 'BOMBERS ' + G.bombers.filter((b) => !b.alive && !b.done).length + '/' + (G.wave < 2 ? 5 : G.bombers.length), mid: G.clock(), right: 'RELEASED ' + G.released + '/2', sub: live.length ? 'Nearest bomber ' + G.units().dist(Math.max(0, d)) + ' from release line' : G.wave < 2 ? 'Next wave inbound' : 'Area clear' }; },
+    score(G) { return Math.round(G.bombers.filter((b) => !b.alive && !b.done).length * 300 + (G.player.stats.kills - G.bombers.filter((b) => !b.alive && !b.done).length) * 120 - G.released * 400 + Math.max(0, 900 - G.matchTime)); },
+    extra(G) { return `MISSION SCORE <b style="color:#ffd27a">${this.score(G)}</b> &nbsp; • &nbsp; Bombers down ${G.bombers.filter((b) => !b.alive && !b.done).length}/${G.bombers.length} &nbsp; • &nbsp; Released ${G.released}`; },
+    check(G) {
+      if (G.released >= 2) return { win: false, title: 'MISSION FAILED', sub: 'Bombers reached their release point' };
+      if (G.wave >= 2 && !G.bombers.some((b) => b.alive && !b.done)) return { win: true, title: 'MISSION COMPLETE', sub: `${G.bombers.filter((b) => !b.alive && !b.done).length} of ${G.bombers.length} bombers destroyed` };
+      if (G.matchTime > G.cfg.time * 60) return { win: G.released < 2, title: 'TIME UP', sub: G.released + ' bombers released' };
+      return soloCheck(G);
+    },
+  },
+});
+const MISSION_ORDER = ['bvr', 'dogfight', 'intercept', 'escort', 'awacs', 'duel', 'survival', 'convoy', 'strike', 'bombers'];

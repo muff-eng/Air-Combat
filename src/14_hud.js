@@ -42,6 +42,7 @@ class HUD {
     if (p.alive) {
       this.flightHUD(p);
       this.targets(p);
+      this.groundHUD(p);
       this.seeker(p);
       this.leftPanel(p); if (G.camMode !== 'cockpit') this.radarScope(p); this.rwr(p); this.damagePanel(p);
       this.warnings(p);
@@ -218,6 +219,71 @@ class HUD {
     // incoming missiles visible
     for (const m of p.warn.missiles) { const s = this.project(m.pos); if (!s.ok) continue; g.strokeStyle = '#ff3020'; g.lineWidth = 2; g.beginPath(); g.moveTo(s.x - 8 * S, s.y - 8 * S); g.lineTo(s.x + 8 * S, s.y + 8 * S); g.moveTo(s.x + 8 * S, s.y - 8 * S); g.lineTo(s.x - 8 * S, s.y + 8 * S); g.stroke(); }
   }
+  groundHUD(p) {
+    const G = this.game, g = this.g, S = this.S, U = this.units(), ag = p.selected === 4, W = this.W, H = this.H;
+    g.lineWidth = 1.5; g.font = `${Math.round(11 * S)}px Consolas, monospace`;
+    // objective markers
+    if (G.objectives) for (const o of G.objectives) {
+      if (o.done) continue; const s = this.project(o.pos); if (!s.ok) continue; const d = o.pos.distanceTo(p.pos);
+      g.strokeStyle = '#ffd040'; g.beginPath(); g.moveTo(s.x, s.y - 9 * S); g.lineTo(s.x + 9 * S, s.y); g.lineTo(s.x, s.y + 9 * S); g.lineTo(s.x - 9 * S, s.y); g.closePath(); g.stroke();
+      g.fillStyle = '#ffd040'; g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 3; this.txt(o.name, s.x, s.y - 14 * S, 'center'); this.txt(U.dist(d), s.x, s.y + 22 * S, 'center'); g.lineWidth = 1.5;
+    }
+    // ground units
+    for (const u of G.ground) {
+      if (!u.alive || u.team === p.team || !u.seen) continue;
+      const d = u.pos.distanceTo(p.pos); if (!ag && d > 12000 && u !== p.gLock) continue;
+      const s = this.project(u.pos); if (!s.ok) continue;
+      const L = u === p.gLock, r = (L ? 12 : u.r > 8 ? 7 : 5) * S, threat = u.def.sam || u.def.gun || u.def.rwr;
+      g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 3; g.beginPath(); g.moveTo(s.x, s.y - r); g.lineTo(s.x + r, s.y); g.lineTo(s.x, s.y + r); g.lineTo(s.x - r, s.y); g.closePath(); g.stroke();
+      g.strokeStyle = threat ? '#ff7a3c' : '#e0a080'; g.lineWidth = 1.5; g.stroke();
+      if (L) { g.strokeStyle = this.col; g.lineWidth = 2; g.strokeRect(s.x - r - 5 * S, s.y - r - 5 * S, (r + 5 * S) * 2, (r + 5 * S) * 2); }
+      if (L || (ag && d < 9000) || d < 3500 || u.isObjective) { g.fillStyle = threat ? '#ffb090' : '#e8c8b0'; g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 3; this.txt(u.def.sym && u.def.sym.length <= 2 && threat ? u.def.sym : u.def.name.split(' ')[0], s.x, s.y - r - 5 * S, 'center'); if (L) this.txt(U.dist(d), s.x, s.y + r + 16 * S, 'center'); g.lineWidth = 1.5; }
+    }
+    if (!ag || !p.agSel) return;
+    const w = WEAPONS[p.agSel], L = p.gLock && p.gLock.alive ? p.gLock : null, T = G.world.terrain, cx = W / 2;
+    let cue = '', cueCol = this.col;
+    const lx = cx + W * 0.2 + 70 * S, ly = H / 2 - 100 * S;
+    g.fillStyle = this.col; g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 3; g.font = `bold ${Math.round(12 * S)}px Consolas, monospace`;
+    this.txt('A/G ' + AG_LABEL[w.ag] + '  ' + w.name, lx, ly, 'left');
+    if (L) { this.txt('DESIG ' + L.def.name.toUpperCase(), lx, ly + 16 * S, 'left'); this.txt('RNG ' + U.dist(L.pos.distanceTo(p.pos)), lx, ly + 32 * S, 'left'); }
+    else this.txt('NO DESIG  [' + keyName(G.settings.keys.lock) + ']', lx, ly + 16 * S, 'left');
+    if (w.ag === 'bomb' || w.ag === 'rkt') {
+      // CCIP pipper and fall line
+      const rw = w.ag === 'rkt' ? WEAPONS[w.rocket] : w, v0 = _v1.copy(p.vel);
+      if (w.ag === 'rkt') v0.addScaledVector(p.fwd, 25); else v0.addScaledVector(_v2.set(0, -1, 0).applyQuaternion(p.quat), 9);
+      this.ccipT = (this.ccipT || 0) - 1; if (this.ccipT <= 0 || !this.ccip) { this.ccipT = 2; this.ccip = predictImpact(T, p.pos, v0, rw, w.ag === 'rkt' ? rw.life : 75); }
+      const ip = this.ccip;
+      if (ip) {
+        const s = this.project(ip.p), fpm = this.dir2screen(_v3.copy(p.vel).normalize());
+        let hit = null; for (const u of G.ground) if (u.alive && u.team !== p.team && u.pos.distanceTo(ip.p) < u.r + (w.ag === 'rkt' ? 6 : rw.blast * 0.6)) { hit = u; break; }
+        const c = hit ? '#ff5040' : this.col;
+        if (s.ok) {
+          if (fpm.ok) { g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 3; g.beginPath(); g.moveTo(fpm.x, fpm.y + 14 * S); g.lineTo(s.x, s.y - 12 * S); g.stroke(); g.strokeStyle = c; g.lineWidth = 1.4; g.setLineDash([6 * S, 4 * S]); g.stroke(); g.setLineDash([]); }
+          for (const pass of [0, 1]) { g.strokeStyle = pass ? c : 'rgba(0,0,0,.5)'; g.lineWidth = pass ? 2 : 4; g.beginPath(); g.arc(s.x, s.y, 12 * S, 0, 7); g.stroke(); }
+          g.fillStyle = c; g.beginPath(); g.arc(s.x, s.y, 2.2 * S, 0, 7); g.fill();
+          if (hit) { g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 3; this.txt('SHOOT', s.x, s.y + 28 * S, 'center'); }
+        } else { cue = 'PIPPER OFF HUD — DIVE'; cueCol = '#ffb43c'; }
+        g.fillStyle = this.col; g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 3; g.font = `bold ${Math.round(12 * S)}px Consolas, monospace`;
+        this.txt('TOF ' + ip.t.toFixed(1) + 's  IMP ' + U.dist(Math.hypot(ip.p.x - p.pos.x, ip.p.z - p.pos.z)), lx, ly + 48 * S, 'left');
+      } else { cue = 'NO IMPACT SOLUTION'; cueCol = '#ffb43c'; }
+    } else if (L) {
+      const d = L.pos.distanceTo(p.pos), hd = Math.hypot(L.pos.x - p.pos.x, L.pos.z - p.pos.z), off = Math.acos(clamp(_v1.copy(L.pos).sub(p.pos).normalize().dot(p.fwd), -1, 1)) / DEG;
+      if (w.ag === 'lgb' || w.ag === 'gps') {
+        const agl = Math.max(p.agl, 50), V = p.speed, reach = (w.ag === 'gps' ? 2.6 : 1.8) * agl + V * Math.sqrt(2 * agl / G0) * 0.9, min = w.ag === 'gps' ? 0 : agl * 0.35;
+        const behind = _v1.copy(L.pos).sub(p.pos).setY(0).normalize().dot(_v2.copy(p.vel).setY(0).normalize()) < 0.3;
+        if (hd > Math.min(reach, w.range)) { cue = 'OUT OF RANGE  ' + U.dist(hd - Math.min(reach, w.range)); cueCol = '#ffb43c'; }
+        else if (hd < min || behind) { cue = 'TOO CLOSE'; cueCol = '#ffb43c'; }
+        else { cue = 'IN RANGE — RELEASE'; cueCol = this.blink < 0.6 ? '#ff5040' : this.col; }
+        this.txt('MAX ' + U.dist(Math.min(reach, w.range)), lx, ly + 48 * S, 'left');
+      } else {
+        if (d > w.range) { cue = 'OUT OF RANGE'; cueCol = '#ffb43c'; } else if (d < w.minR) { cue = 'MIN RANGE'; cueCol = '#ffb43c'; } else if (off > w.gimbal) { cue = 'OUTSIDE SEEKER FOV'; cueCol = '#ffb43c'; }
+        else { cue = w.ag === 'arm' ? (L.emitting ? 'EMITTER LOCKED — SHOOT' : 'EMITTER SILENT') : 'IN RANGE — SHOOT'; cueCol = this.blink < 0.6 ? '#ff5040' : this.col; }
+      }
+      const s = this.project(L.pos), fpm = this.dir2screen(_v3.copy(p.vel).normalize());
+      if (s.ok && fpm.ok) { g.strokeStyle = this.col; g.lineWidth = 1; g.setLineDash([2 * S, 5 * S]); g.beginPath(); g.moveTo(fpm.x, fpm.y); g.lineTo(s.x, s.y); g.stroke(); g.setLineDash([]); }
+    } else if (w.ag !== 'lgb') { cue = w.ag === 'arm' ? 'NO EMITTER — PRESS ' + keyName(G.settings.keys.lock) : 'DESIGNATE TARGET'; cueCol = '#ffb43c'; }
+    if (cue) { g.font = `bold ${Math.round(15 * S)}px Consolas, monospace`; g.fillStyle = cueCol; g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 3; this.txt(cue, cx, H / 2 + 200 * S, 'center'); }
+  }
   seeker(p) {
     const g = this.g, S = this.S, sk = p.seeker;
     if (p.selected !== 1 || !sk.w) return;
@@ -251,7 +317,7 @@ class HUD {
     const line = (s, on, c) => { g.fillStyle = c || (on ? this.col : 'rgba(200,220,210,0.55)'); this.txt(s, wx, wy); wy += 18 * S; };
     line('WEAPONS', true);
     if (p.gun) line(`GUN  ${pad(p.gun.ammo, 3)}  ${p.gun.w.name.split(' ')[0]}`, true, p.gun.ammo === 0 ? '#ff5040' : null);
-    for (const sl of [1, 2, 3]) { const n = p.slotCount(sl); if (!p.slots[sl].length) continue; line(`${sl} ${sl === p.selected ? '▶' : ' '} ${p.slotName(sl).padEnd(8)} x${n}`, sl === p.selected, n === 0 ? '#ff5040' : null); }
+    for (const sl of [1, 2, 3, 4]) { const n = p.slotCount(sl); if (!p.slots[sl].length) continue; line(`${sl} ${sl === p.selected ? '▶' : ' '} ${p.slotName(sl).padEnd(8)} x${n}${sl === 4 ? ' ' + AG_LABEL[WEAPONS[p.agSel].ag] + (p.agTypes.length > 1 ? ' +' + (p.agTypes.length - 1) : '') : ''}`, sl === p.selected, n === 0 ? '#ff5040' : null); }
     line(`FLR ${pad(p.flares, 2)}  CHF ${pad(p.chaff, 2)}`, true, p.flares < 6 ? '#ffb43c' : null);
     if (p.def.fuel) { const U = this.units(), fr = p.fuel / p.def.fuel, ext = p.fuelExt; line(`FUEL ${U.fuel(p.fuel)}${ext > 0 ? ' +' + U.fuel(ext) + ' EXT' : p.hasTanks ? ' TANKS DRY' : ''}`, true, p.flameout ? '#ff4030' : fr < 0.2 ? '#ffb43c' : null); }
     const st = [];
@@ -261,7 +327,7 @@ class HUD {
     if (st.length) line(st.join(' '), true, '#ffd070');
     // selected weapon DLZ
     const L = p.radar.lock;
-    if (L && L.alive && p.selected) {
+    if (L && L.alive && p.selected && p.selected !== 4) {
       const s = p.slots[p.selected].find((q) => !q.fired);
       if (s) {
         const lz = launchZone(s.w, p, L), d = p.pos.distanceTo(L.pos);
@@ -280,10 +346,10 @@ class HUD {
       }
     }
     // active missiles of mine: time to active/impact
-    const mine = this.game.weapons.missiles.filter((m) => m.owner === p && m.target && !m.lost);
+    const mine = this.game.weapons.missiles.filter((m) => m.owner === p && m.target && !m.lost && m.w.ag !== 'rkt');
     if (mine.length) {
       let yy = this.H / 2 + 170 * S; g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 3;
-      for (const m of mine.slice(0, 4)) { const d = m.pos.distanceTo(m.target.pos); const tti = d / Math.max(m.vel.length() + 1, 200); g.fillStyle = m.active ? '#ff8060' : this.col; this.txt(`${m.w.name} ${m.active ? 'ACTIVE' : m.supported ? 'SPT' : m.w.type === 'ir' ? 'TRK' : 'INS'} ${Math.round(tti)}s`, this.W / 2, yy, 'center'); yy += 16 * S; }
+      for (const m of mine.slice(0, 4)) { const d = m.pos.distanceTo(m.target.pos); const tti = d / Math.max(m.vel.length() + 1, m.w.type === 'ag' ? 60 : 200); g.fillStyle = m.active ? '#ff8060' : this.col; this.txt(`${m.w.name} ${m.w.type === 'ag' ? (m.w.ag === 'lgb' ? (m.laser ? 'LASE' : 'NO SPOT') : m.w.ag === 'gps' ? 'GPS' : m.w.ag === 'arm' ? (m.target.emitting ? 'HOME' : 'MEM') : 'TRK') : m.active ? 'ACTIVE' : m.supported ? 'SPT' : m.w.type === 'ir' ? 'TRK' : 'INS'} ${Math.round(tti)}s`, this.W / 2, yy, 'center'); yy += 16 * S; }
     }
   }
   radarScope(p) {
@@ -320,6 +386,7 @@ class HUD {
       if (a === p.radar.lock) { g.strokeStyle = '#ff3020'; g.beginPath(); g.arc(s.x, s.y, 8 * S, 0, 7); g.stroke(); }
     }
     for (const m of G.weapons.missiles) { if (m.owner.team !== p.team && m.target !== p) continue; const s = plot(m.pos); if (s.out) continue; g.fillStyle = m.target === p ? '#ff3020' : '#fff'; g.fillRect(s.x - 1.5, s.y - 1.5, 3, 3); }
+    for (const u of G.ground) { if (!u.alive || !u.seen || u.team === p.team) continue; const s = plot(u.pos); if (s.out) continue; g.fillStyle = u === p.gLock ? '#ff3020' : u.emitting ? '#ffd070' : '#d08060'; g.beginPath(); g.moveTo(s.x, s.y - 3 * S); g.lineTo(s.x + 3 * S, s.y); g.lineTo(s.x, s.y + 3 * S); g.lineTo(s.x - 3 * S, s.y); g.fill(); }
     // objectives
     if (G.objectives) for (const o of G.objectives) { const s = plot(o.pos); if (s.out) continue; g.strokeStyle = '#ffd040'; g.strokeRect(s.x - 5 * S, s.y - 5 * S, 10 * S, 10 * S); }
     g.fillStyle = this.col; g.beginPath(); g.moveTo(cx, cy - 6 * S); g.lineTo(cx - 4 * S, cy + 4 * S); g.lineTo(cx + 4 * S, cy + 4 * S); g.closePath(); g.fill();
@@ -338,7 +405,7 @@ class HUD {
     g.font = `bold ${Math.round(11 * S)}px Consolas, monospace`; g.textAlign = 'center';
     for (const e of [...p.warn.searchers, ...p.warn.lockers]) {
       const lk = p.warn.lockers.includes(e); const s = at(e.pos, R * (lk ? 0.45 : 0.75));
-      g.fillStyle = lk ? '#ff4030' : this.col; g.fillText(sym[e.def.id] || 'U', s.x, s.y + 4);
+      g.fillStyle = lk ? '#ff4030' : e.isGround ? '#ffd070' : this.col; g.fillText(sym[e.def.id] || e.def.rwr || 'U', s.x, s.y + 4);
       if (lk && this.blink < 0.6) { g.strokeStyle = '#ff4030'; g.beginPath(); g.arc(s.x, s.y, 9 * S, 0, 7); g.stroke(); }
     }
     for (const m of p.warn.missiles) { const s = at(m.pos, R * 0.3); g.fillStyle = '#ff2010'; g.fillText('M', s.x, s.y + 4); if (this.blink < 0.5) { g.strokeStyle = '#ff2010'; g.strokeRect(s.x - 7, s.y - 7, 14, 14); } }
@@ -389,7 +456,7 @@ class HUD {
     const G = this.game, g = this.g, S = this.S; let y = 22 * S; const x = 18 * S;
     g.font = `bold ${Math.round(11 * S)}px Consolas, monospace`; g.textAlign = 'left';
     for (const team of ['blue', 'red']) {
-      const list = G.aircraft.filter((a) => a.team === team && !a.isObjective && a.def.id !== 'transport');
+      const list = G.aircraft.filter((a) => a.team === team && !a.isObjective && a.def.ai.style !== 'transport');
       g.fillStyle = team === 'blue' ? '#4fb4ff' : '#ff5a4a'; g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 3;
       this.txt(team.toUpperCase() + ' ' + list.filter((a) => a.alive).length + '/' + list.length, x, y); y += 15 * S;
       g.font = `${Math.round(11 * S)}px Consolas, monospace`;

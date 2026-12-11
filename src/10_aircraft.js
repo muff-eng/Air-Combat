@@ -76,6 +76,13 @@ void main(){
       const wid = ld.st[k]; const w = WEAPONS[wid]; if (!w) return;
       const internal = h.kind === 'bay';
       this.storeMass += w.mass || 0; this.dragIdx += storeDrag(w, internal); this.rcsAdd += storeRCS(w, internal);
+      if (w.pod) {
+        const g = MK.storeMesh(w); g.position.copy(h.pos); g.position.y = (h.top ?? h.pos.y + w.d / 2);
+        if (h.pyl) { const py = this.model.makePylon(h.pos.x, h.pyl[0], h.pyl[1], h.pyl[2], h.pyl[3]); g.position.y = h.pyl[1] + 0.02; this.model.detail.add(py); this.pods.push(py); }
+        this.model.detail.add(g); this.pods.push(g); this.externals++;
+        this.stations.push({ k, wid, w, hp: h, mesh: g, fired: false, pod: true, ammo: w.rockets });
+        return;
+      }
       if (w.type === 'tank' || w.type === 'gunpod') {
         const g = MK.storeMesh(w); g.position.copy(h.pos); g.position.y = (h.top ?? h.pos.y + w.d / 2);
         if (h.pyl) { const py = this.model.makePylon(h.pos.x, h.pyl[0], h.pyl[1], h.pyl[2], h.pyl[3]); g.position.y = h.pyl[1] + 0.02; this.model.detail.add(py); this.pods.push(py); }
@@ -87,6 +94,7 @@ void main(){
       const mesh = MK.missileMesh(w.model); mesh.position.copy(h.pos);
       if (internal) mesh.visible = false; else this.externals++;
       if (h.kind === 'pylon' && h.pylonH) mesh.position.y -= h.pylonH;
+      if (w.type === 'ag' && !internal) { const d = MISSILE_MODELS[w.model].d; mesh.position.y = h.top !== undefined ? h.top - d / 2 : mesh.position.y - Math.max(0, d / 2 - 0.1); }
       this.model.root.add(mesh);
       this.stations.push({ k, wid, w, hp: h, mesh, fired: false });
     });
@@ -94,14 +102,17 @@ void main(){
     this.gun = gid ? { w: WEAPONS[gid], ammo: WEAPONS[gid].ammo, cd: 0, heat: 0 } : null;
     this.fuel = (def.fuel || 0) * this.fuelFrac; this.flameout = false;
     this.updateStores();
-    this.slots = { 1: [], 2: [], 3: [] };
-    for (const s of this.stations) { const sl = s.w.type === 'ir' ? 1 : s.w.range < 50000 ? 2 : 3; s.slot = sl; this.slots[sl].push(s); }
-    this.selected = this.slots[2].length ? 2 : this.slots[3].length ? 3 : 1;
+    this.slots = { 1: [], 2: [], 3: [], 4: [] };
+    for (const s of this.stations) { const sl = s.w.type === 'ag' ? 4 : s.w.type === 'ir' ? 1 : s.w.range < 50000 ? 2 : 3; s.slot = sl; this.slots[sl].push(s); }
+    this.agTypes = [...new Set(this.slots[4].map((s) => s.wid))]; this.agSel = this.agTypes[0] || null; this.gLock = null;
+    this.selected = this.slots[2].length ? 2 : this.slots[3].length ? 3 : this.slots[1].length ? 1 : this.slots[4].length ? 4 : 1;
     this.flares = this.chaff = def.cms;
     this.bayAnim = { main: 0, side: 0 }; this.bayHold = { main: 0, side: 0 }; this.pendingLaunch = [];
     this.lastSide = 1;
   }
-  slotName(sl) { const s = this.slots[sl]; if (!s || !s.length) return '—'; const n = s.find((q) => !q.fired); return (n || s[0]).w.name; }
+  slotList(sl) { const s = this.slots[sl] || []; return sl === 4 ? s.filter((q) => q.wid === this.agSel) : s; }
+  slotName(sl) { const s = this.slotList(sl); if (!s.length) return '—'; const n = s.find((q) => !q.fired); return (n || s[0]).w.name; }
+  cycleAG() { const t = this.agTypes; if (t.length < 2) return false; const live = t.filter((id) => this.slots[4].some((q) => q.wid === id && !q.fired)); const list = live.length ? live : t; this.agSel = list[(list.indexOf(this.agSel) + 1) % list.length]; return true; }
   get fuelExt() { let f = 0; for (const t of this.tanks) if (!t.dropped) f += t.fuel; return f; }
   get fuelTotal() { return this.fuel + this.fuelExt; }
   updateStores() {
@@ -124,7 +135,7 @@ void main(){
     if (this.isPlayer) { AUDIO.tone(140, 0.18, 0.25, 'triangle'); this.game.hud.message('TANKS JETTISONED', '#cfe3ef', 1.5); }
     return true;
   }
-  slotCount(sl) { return (this.slots[sl] || []).filter((s) => !s.fired).length; }
+  slotCount(sl) { let n = 0; for (const s of this.slotList(sl)) if (!s.fired) n += s.pod ? s.ammo : 1; return n; }
   spawn(pos, heading, speed, alt) {
     this.pos.copy(pos); this.quat.setFromEuler(new THREE.Euler(0, -heading, 0, 'YXZ'));
     this.vel.set(0, 0, -1).applyQuaternion(this.quat).multiplyScalar(speed);
@@ -372,8 +383,12 @@ void main(){
     }
   }
   fireMissile(target) {
-    const slot = this.slots[this.selected]; if (!slot) return false;
+    const slot = this.slotList(this.selected); if (!slot.length) return false;
     const avail = slot.filter((s) => !s.fired); if (!avail.length) return false;
+    if (avail[0].pod) { // rocket ripple: 4 rockets spread over all pods of this type
+      let n = 0; for (let i = 0; i < 4; i++) { const st = avail[i % avail.length]; if (st.fired) continue; st.ammo--; if (st.ammo <= 0) st.fired = true; this.pendingLaunch.push({ st, target: null, t: n * 0.05, rocket: true }); n++; }
+      this.stats.missiles += n; return n > 0;
+    }
     // alternate sides
     avail.sort((a, b) => (a.hp.side === -this.lastSide ? -1 : 0) - (b.hp.side === -this.lastSide ? -1 : 0));
     const st = avail[0]; st.fired = true; this.lastSide = st.hp.side || -this.lastSide;
@@ -385,10 +400,17 @@ void main(){
     return true;
   }
   updatePendingLaunch(dt) {
-    for (let i = this.pendingLaunch.length - 1; i >= 0; i--) { const p = this.pendingLaunch[i]; p.t -= dt; if (p.t <= 0) { this.launch(p.st, p.target, true); this.pendingLaunch.splice(i, 1); } }
+    for (let i = this.pendingLaunch.length - 1; i >= 0; i--) { const p = this.pendingLaunch[i]; p.t -= dt; if (p.t <= 0) { if (p.rocket) this.fireRocket(p.st); else this.launch(p.st, p.target, true); this.pendingLaunch.splice(i, 1); } }
+  }
+  fireRocket(st) {
+    const w = st.w, rw = WEAPONS[w.rocket]; this.storeMass -= w.rmass;
+    const p = this.toWorld(_v1.copy(st.hp.pos).add(_v2.set(rand(-0.08, 0.08), (st.hp.top ?? st.hp.pos.y) - st.hp.pos.y - w.d / 2, -w.L * 0.5)));
+    const m = this.game.weapons.missile(this, rw, p.clone(), null, false); m.ignite = 0; m.vel.addScaledVector(this.fwd, 25);
+    const fx = this.game.fx; fx.smoke.emit({ p: p.clone(), v: this.vel.clone().multiplyScalar(0.7), s0: 2, s1: 9, life: 1.4, c0: [0.85, 0.85, 0.83], a: 0.5, drag: 1.5 });
   }
   launch(st, target, eject) {
     st.mesh.visible = false; this.storeReleased(st.w, st.hp.kind === 'bay');
+    if (st.w.type === 'ag' && st.w.ag !== 'agm' && st.w.ag !== 'arm') eject = true;
     const p = this.toWorld(st.hp.pos.clone());
     this.game.weapons.missile(this, st.w, p, target, eject || st.hp.kind === 'fus');
   }
